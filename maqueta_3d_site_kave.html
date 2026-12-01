@@ -6,10 +6,10 @@
 <title>Maqueta Virtual 3D | SITE-KAVE-01 — Plásticos Kave</title>
 <style>
   :root {
-    --bg: #dce3ec;
-    --surface: rgba(255, 255, 255, 0.90);
+    --bg: #d9e1eb;
+    --surface: rgba(255, 255, 255, 0.92);
     --surface-solid: #ffffff;
-    --surface-hover: #f8fafc;
+    --surface-hover: #f1f5f9;
     --border: rgba(148, 163, 184, 0.42);
     --ink: #0f172a;
     --muted: #475569;
@@ -18,12 +18,12 @@
     --primary-soft: #eff6ff;
     --tag-bg: #f1f5f9;
     --tag-ink: #334155;
-    --shadow: 0 10px 28px rgba(15, 23, 42, 0.13);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
     --divider: #e2e8f0;
   }
   body.dark-mode {
     --bg: #0b1120;
-    --surface: rgba(15, 23, 42, 0.86);
+    --surface: rgba(15, 23, 42, 0.88);
     --surface-solid: #0f172a;
     --surface-hover: #1e293b;
     --border: rgba(148, 163, 184, 0.22);
@@ -34,127 +34,131 @@
     --primary-soft: rgba(59, 130, 246, 0.16);
     --tag-bg: rgba(30, 41, 59, 0.9);
     --tag-ink: #cbd5e1;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
     --divider: rgba(148, 163, 184, 0.18);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { overflow: hidden; background: var(--bg); color: var(--ink); user-select: none; transition: background 0.3s; }
   #canvas-container { position: fixed; inset: 0; }
+
+  .ico { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   /* Header flotante */
   .hud-top {
     position: fixed; top: 14px; left: 14px; z-index: 20;
     background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px 16px; box-shadow: var(--shadow); max-width: 390px;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 15px; box-shadow: var(--shadow); max-width: 390px;
   }
   .hud-title-row { display: flex; align-items: center; gap: 8px; }
   .status-dot {
-    width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); flex-shrink: 0;
+    width: 8px; height: 8px; border-radius: 50%; background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); flex-shrink: 0;
   }
-  .hud-top h1 { font-size: 0.96rem; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; }
-  .hud-top p { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+  .hud-top h1 { font-size: 0.94rem; font-weight: 700; color: var(--ink); letter-spacing: -0.25px; }
+  .hud-top p { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
   .hud-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .pill {
     background: var(--tag-bg); color: var(--tag-ink); border: 1px solid var(--border);
-    font-size: 0.69rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+    font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 5px;
+    letter-spacing: 0.1px;
   }
 
-  /* Leyenda / Filtro VLAN (izquierda debajo del header) */
+  /* Leyenda / Filtro VLAN */
   .vlan-bar {
     position: fixed; top: 118px; left: 14px; z-index: 20;
     background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 10px;
     padding: 8px 10px; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; gap: 5px; width: 190px;
+    display: flex; flex-direction: column; gap: 4px; width: 194px;
   }
   .vlan-bar-title {
-    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.6px; color: var(--muted); margin-bottom: 2px;
+    font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--muted); margin-bottom: 2px; padding-left: 4px;
   }
   .vlan-chip {
-    display: flex; align-items: center; gap: 7px;
+    display: flex; align-items: center; gap: 8px;
     background: transparent; border: 1px solid transparent; border-radius: 6px;
-    padding: 4px 7px; font-size: 0.73rem; font-weight: 600; color: var(--ink);
+    padding: 5px 7px; font-size: 0.73rem; font-weight: 600; color: var(--ink);
     cursor: pointer; transition: 0.15s; text-align: left;
   }
   .vlan-chip:hover { background: var(--surface-hover); border-color: var(--border); }
   .vlan-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
-  .vlan-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .vlan-swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
 
   /* Barra de herramientas superior derecha */
   .hud-tools {
     position: fixed; top: 14px; right: 14px; z-index: 20;
-    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 560px;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 600px;
   }
   .tool-btn {
     background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 8px;
-    padding: 7px 11px; font-size: 0.75rem; font-weight: 600; color: var(--ink);
+    padding: 7px 11px; font-size: 0.74rem; font-weight: 600; color: var(--ink);
     cursor: pointer; box-shadow: 0 2px 8px rgba(15,23,42,0.08); transition: 0.15s;
-    display: inline-flex; align-items: center; gap: 5px;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .tool-btn:hover { background: var(--surface-hover); border-color: #94a3b8; }
   .tool-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  /* Panel de ficha técnica (derecha) */
+  /* Panel de ficha técnica */
   .inspector {
-    position: fixed; top: 62px; right: 14px; width: 325px; max-height: calc(100vh - 155px);
+    position: fixed; top: 62px; right: 14px; width: 326px; max-height: calc(100vh - 155px);
     overflow-y: auto; z-index: 20;
     background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border); border-radius: 12px;
+    border: 1px solid var(--border); border-radius: 10px;
     padding: 15px 16px; box-shadow: var(--shadow); transition: transform 0.25s ease, opacity 0.25s ease;
   }
   .inspector.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .inspector-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .inspector .cat {
-    display: inline-block; font-size: 0.67rem; font-weight: 700; text-transform: uppercase;
+    display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.6px; color: var(--primary); background: var(--primary-soft);
     padding: 3px 8px; border-radius: 5px;
   }
   .ins-close {
     background: transparent; border: none; color: var(--muted); cursor: pointer;
-    font-size: 0.85rem; padding: 2px 6px; border-radius: 5px;
+    padding: 4px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
   }
   .ins-close:hover { background: var(--tag-bg); color: var(--ink); }
-  .inspector h2 { font-size: 1.0rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); line-height: 1.3; }
-  .inspector .desc { font-size: 0.8rem; color: var(--muted); line-height: 1.48; margin-bottom: 12px; }
+  .inspector h2 { font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); line-height: 1.3; }
+  .inspector .desc { font-size: 0.79rem; color: var(--muted); line-height: 1.48; margin-bottom: 12px; }
   .specs { list-style: none; border-top: 1px solid var(--divider); padding-top: 8px; }
   .specs li {
     display: flex; justify-content: space-between; gap: 10px;
-    padding: 6px 0; border-bottom: 1px solid var(--divider); font-size: 0.77rem;
+    padding: 6px 0; border-bottom: 1px solid var(--divider); font-size: 0.76rem;
   }
   .specs li:last-child { border-bottom: none; }
   .specs li span:first-child { color: var(--muted); }
   .specs li span:last-child { font-weight: 600; color: var(--ink); text-align: right; }
 
-  /* Barra de Recorrido Guiado (abajo centro) */
+  /* Barra de Recorrido Guiado */
   .tour-bar {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
     background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border); border-radius: 12px;
+    border: 1px solid var(--border); border-radius: 10px;
     padding: 7px 10px; box-shadow: var(--shadow);
     display: flex; align-items: center; gap: 7px; max-width: 96vw;
   }
   .tour-btn {
     background: var(--tag-bg); border: 1px solid var(--border); color: var(--ink);
-    padding: 7px 11px; border-radius: 7px; font-size: 0.78rem; font-weight: 600;
+    padding: 7px 11px; border-radius: 7px; font-size: 0.76rem; font-weight: 600;
     cursor: pointer; transition: 0.15s; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
   }
   .tour-btn:hover { background: var(--surface-hover); border-color: #94a3b8; }
   .tour-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .tour-btn.primary:hover { background: var(--primary-hover); }
   .tour-select {
     border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
-    font-size: 0.78rem; font-weight: 600; color: var(--ink); background: var(--surface-solid);
-    cursor: pointer; min-width: 215px; max-width: 42vw;
+    font-size: 0.76rem; font-weight: 600; color: var(--ink); background: var(--surface-solid);
+    cursor: pointer; min-width: 220px; max-width: 42vw;
   }
 
   .hint {
     position: fixed; bottom: 16px; left: 14px; z-index: 15;
     background: var(--surface); border: 1px solid var(--border);
-    padding: 6px 10px; border-radius: 8px; font-size: 0.7rem; color: var(--muted);
+    padding: 6px 10px; border-radius: 8px; font-size: 0.69rem; color: var(--muted);
     backdrop-filter: blur(8px);
   }
 
@@ -162,16 +166,16 @@
   #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
   .pin-label {
     position: absolute; transform: translate(-50%, -100%);
-    background: rgba(15, 23, 42, 0.86); color: #f8fafc;
-    font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+    background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+    font-size: 0.67rem; font-weight: 600; padding: 3px 8px; border-radius: 5px;
     white-space: nowrap; pointer-events: auto; cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 3px 8px rgba(0,0,0,0.24);
+    border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 3px 8px rgba(0,0,0,0.24);
     transition: transform 0.15s, background 0.15s, opacity 0.2s;
   }
   .pin-label:hover { background: var(--primary); transform: translate(-50%, -118%) scale(1.06); z-index: 12; }
-  .pin-label.dimmed { opacity: 0.22; }
+  .pin-label.dimmed { opacity: 0.2; }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1080px) {
     .hint { display: none; }
     .vlan-bar { display: none; }
     .inspector { width: 280px; }
@@ -225,33 +229,67 @@
 </div>
 
 <div class="hud-tools">
-  <button class="tool-btn" id="btnDoor" onclick="toggleRackDoor()" title="Tecla D">🚪 Puerta Rack</button>
-  <button class="tool-btn active" id="btnCables" onclick="toggleCables()" title="Tecla C">🔌 Cat 6 + Flujo</button>
-  <button class="tool-btn" id="btnWifi" onclick="toggleWifi()" title="Cobertura Wi-Fi">📡 Wi-Fi</button>
-  <button class="tool-btn" id="btnCctv" onclick="toggleCctv()" title="Ángulos de cámaras">📹 CCTV</button>
-  <button class="tool-btn active" id="btnLabels" onclick="toggleLabels()" title="Tecla L">🏷️ Etiquetas</button>
-  <button class="tool-btn" id="btnTop" onclick="goTopView()" title="Vista cenital de plano">🗺️ Plano 2D</button>
-  <button class="tool-btn" id="btnTheme" onclick="toggleTheme()" title="Cambiar modo oscuro/claro">🌙 Oscuro</button>
-  <button class="tool-btn active" id="btnInspector" onclick="toggleInspector()" title="Mostrar/ocultar ficha">ℹ️ Ficha</button>
+  <button class="tool-btn" id="btnDoor" onclick="toggleRackDoor()" title="Abrir/cerrar puerta del rack (D)">
+    <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><circle cx="15" cy="15" r="1"/></svg>
+    <span id="btnDoorText">Puerta Rack</span>
+  </button>
+  <button class="tool-btn active" id="btnCables" onclick="toggleCables()" title="Mostrar/ocultar cableado Cat 6 (C)">
+    <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Cat 6</span>
+  </button>
+  <button class="tool-btn" id="btnWifi" onclick="toggleWifi()" title="Cobertura Wi-Fi">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    <span>Wi-Fi</span>
+  </button>
+  <button class="tool-btn" id="btnCctv" onclick="toggleCctv()" title="Ángulos de cámaras CCTV">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+    <span>CCTV</span>
+  </button>
+  <button class="tool-btn active" id="btnLabels" onclick="toggleLabels()" title="Mostrar/ocultar etiquetas (L)">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    <span>Etiquetas</span>
+  </button>
+  <button class="tool-btn" id="btnTop" onclick="goTopView()" title="Vista cenital de plano">
+    <svg class="ico" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+    <span>Plano 2D</span>
+  </button>
+  <button class="tool-btn" id="btnTheme" onclick="toggleTheme()" title="Cambiar modo oscuro/claro">
+    <svg class="ico" id="icoTheme" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span id="btnThemeText">Oscuro</span>
+  </button>
+  <button class="tool-btn active" id="btnInspector" onclick="toggleInspector()" title="Mostrar/ocultar ficha técnica">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <span>Ficha</span>
+  </button>
 </div>
 
 <aside class="inspector" id="inspector">
   <div class="inspector-head">
     <span class="cat" id="insCat">Vista General</span>
-    <button class="ins-close" onclick="toggleInspector()" title="Ocultar ficha">✕</button>
+    <button class="ins-close" onclick="toggleInspector()" title="Ocultar ficha">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
   <h2 id="insTitle">Planta Plásticos Kave (320 m²)</h2>
   <p class="desc" id="insDesc">Nave industrial de un solo nivel con topología Estrella Simple concentrada en un gabinete mural MDF de 9U. Usa el recorrido inferior o haz clic directo en cualquier equipo 3D.</p>
   <ul class="specs" id="insSpecs"></ul>
 </aside>
 
-<div class="hint">Arrastrar: Rotar · Rueda: Zoom · Clic: Inspeccionar · ←/→: Recorrido · Espacio: Auto-Tour</div>
+<div class="hint">Arrastrar: Rotar · Rueda: Zoom · Clic: Inspeccionar · Flechas: Recorrido · Espacio: Auto-Tour</div>
 
 <div class="tour-bar">
-  <button class="tour-btn" onclick="stepTour(-1)" title="Parada anterior (←)">◀</button>
+  <button class="tour-btn" onclick="stepTour(-1)" title="Parada anterior">
+    <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
   <select class="tour-select" id="tourSelect" onchange="goToStop(Number(this.value))"></select>
-  <button class="tour-btn primary" onclick="stepTour(1)" title="Siguiente parada (→)">Siguiente ▶</button>
-  <button class="tour-btn" id="btnAutoTour" onclick="toggleAutoTour()" title="Recorrido automático (Espacio)">▶ Auto</button>
+  <button class="tour-btn primary" onclick="stepTour(1)" title="Siguiente parada">
+    <span>Siguiente</span>
+    <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <button class="tour-btn" id="btnAutoTour" onclick="toggleAutoTour()" title="Recorrido automático (Espacio)">
+    <svg class="ico" id="icoAuto" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <span id="btnAutoText">Auto</span>
+  </button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -261,13 +299,13 @@
 // ================= ESCENA, CÁMARA Y RENDER =================
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
-const LIGHT_BG = 0xdce3ec;
+const LIGHT_BG = 0xd9e1eb;
 const DARK_BG = 0x0b1120;
 scene.background = new THREE.Color(LIGHT_BG);
-scene.fog = new THREE.Fog(LIGHT_BG, 34, 72);
+scene.fog = new THREE.Fog(LIGHT_BG, 36, 78);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 140);
-camera.position.set(16, 15, 19);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 150);
+camera.position.set(16.5, 14.5, 19.5);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -276,59 +314,64 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.05;
 container.appendChild(renderer.domElement);
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.maxPolarAngle = Math.PI / 2 - 0.02;
-controls.minDistance = 0.8;
-controls.maxDistance = 46;
+controls.minDistance = 0.7;
+controls.maxDistance = 48;
 controls.target.set(0, 1.2, 0);
 
-// Cancelar animación de cámara si el usuario interactúa manualmente
 let camAnim = null;
 controls.addEventListener('start', () => {
   camAnim = null;
   if (autoTourTimer) stopAutoTour();
 });
 
-// ================= ILUMINACIÓN ARQUITECTÓNICA =================
-const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.88);
-hemiLight.position.set(0, 20, 0);
+// ================= ILUMINACIÓN ARCHITECTURAL =================
+const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.85);
+hemiLight.position.set(0, 22, 0);
 scene.add(hemiLight);
 
-const dirLight = new THREE.DirectionalLight(0xfffaf0, 0.95);
-dirLight.position.set(14, 22, 12);
+const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.0);
+dirLight.position.set(15, 24, 13);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.width = 2048;
 dirLight.shadow.mapSize.height = 2048;
 dirLight.shadow.camera.near = 2;
-dirLight.shadow.camera.far = 55;
+dirLight.shadow.camera.far = 60;
 dirLight.shadow.camera.left = -16;
 dirLight.shadow.camera.right = 16;
-dirLight.shadow.camera.top = 14;
-dirLight.shadow.camera.bottom = -14;
-dirLight.shadow.bias = -0.0005;
+dirLight.shadow.camera.top = 15;
+dirLight.shadow.camera.bottom = -15;
+dirLight.shadow.bias = -0.0004;
 scene.add(dirLight);
 
-const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.35);
-fillLight.position.set(-14, 10, -10);
+const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.36);
+fillLight.position.set(-16, 11, -12);
 scene.add(fillLight);
 
-// Luz interior sobre el Rack MDF
-const rackLight = new THREE.PointLight(0xffffff, 0.75, 5.5);
-rackLight.position.set(-8.2, 2.75, -6.6);
+const rackLight = new THREE.PointLight(0xffffff, 0.8, 5.5);
+rackLight.position.set(-8.2, 2.75, -6.5);
 scene.add(rackLight);
 
-// ================= TEXTURAS PROCEDURALES =================
-function makeFloorTexture() {
+// ================= TEXTURAS PROCEDURALES DE ALTA CALIDAD =================
+function makeConcreteTexture() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#cfd6de'; ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = '#bcc5d0'; ctx.lineWidth = 2;
-  for (let i = 0; i <= 512; i += 64) {
+  ctx.fillStyle = '#c8d0da'; ctx.fillRect(0, 0, 512, 512);
+  // Grano sutil de concreto pulido
+  for (let i = 0; i < 4500; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512;
+    const v = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(51,65,85,0.06)';
+    ctx.fillStyle = v; ctx.fillRect(x, y, 2, 2);
+  }
+  // Juntas de dilatación
+  ctx.strokeStyle = '#aeb8c5'; ctx.lineWidth = 2;
+  for (let i = 0; i <= 512; i += 128) {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
   }
@@ -338,24 +381,47 @@ function makeFloorTexture() {
   return tex;
 }
 
+function makeOfficeTileTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e6ebf2'; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#d3dbe6'; ctx.lineWidth = 2;
+  for (let i = 0; i <= 256; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 8);
+  return tex;
+}
+
+function makeHazardStripeTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 32;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#eab308'; ctx.fillRect(0, 0, 128, 32);
+  ctx.fillStyle = '#1e293b';
+  for (let x = -32; x < 160; x += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x, 32); ctx.lineTo(x + 12, 32); ctx.lineTo(x + 28, 0); ctx.lineTo(x + 16, 0);
+    ctx.closePath(); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 1);
+  return tex;
+}
+
 function makeZoneFloorLabel(text, subtext, accentColor) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, 512, 128);
-  ctx.fillStyle = accentColor;
-  ctx.globalAlpha = 0.22;
-  ctx.fillRect(16, 18, 480, 92);
-  ctx.globalAlpha = 0.85;
-  ctx.strokeStyle = accentColor;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(16, 18, 480, 92);
-  ctx.fillStyle = '#1e293b';
-  ctx.font = 'bold 34px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(text, 256, 62);
-  ctx.fillStyle = '#475569';
-  ctx.font = '600 22px sans-serif';
-  ctx.fillText(subtext, 256, 94);
+  ctx.fillStyle = accentColor; ctx.globalAlpha = 0.14; ctx.fillRect(16, 18, 480, 92);
+  ctx.globalAlpha = 0.78; ctx.strokeStyle = accentColor; ctx.lineWidth = 4; ctx.strokeRect(16, 18, 480, 92);
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 32px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(text, 256, 61);
+  ctx.fillStyle = '#475569'; ctx.font = '600 21px sans-serif';
+  ctx.fillText(subtext, 256, 93);
   const tex = new THREE.CanvasTexture(c);
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(4.2, 1.05),
@@ -363,6 +429,18 @@ function makeZoneFloorLabel(text, subtext, accentColor) {
   );
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
+}
+
+function makeSignTexture(topText, bottomText, bg = '#b91c1c') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 160);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, 240, 144);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(topText, 128, 74);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(bottomText, 128, 118);
+  return new THREE.CanvasTexture(c);
 }
 
 function makeScreenTexture(label, accent = '#3b82f6') {
@@ -379,10 +457,23 @@ function makeScreenTexture(label, accent = '#3b82f6') {
   return new THREE.CanvasTexture(c);
 }
 
+function makeHmiTexture(num) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 128, 96);
+  ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 0, 128, 18);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.fillText(`INY-0${num} RUN`, 8, 13);
+  ctx.fillStyle = '#22c55e'; ctx.font = 'bold 18px monospace'; ctx.fillText('215°C', 10, 46);
+  ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 14px monospace'; ctx.fillText('142 BAR', 10, 68);
+  ctx.fillStyle = '#334155'; ctx.fillRect(10, 76, 108, 10);
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(10, 76, 78, 10);
+  return new THREE.CanvasTexture(c);
+}
+
 function makePanelTexture(type) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = type === 'dell' ? '#1f242c' : '#262b33';
+  ctx.fillStyle = type === 'dell' ? '#1c2129' : '#232831';
   ctx.fillRect(0, 0, 512, 96);
   ctx.strokeStyle = '#3f4754'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 508, 92);
 
@@ -390,7 +481,7 @@ function makePanelTexture(type) {
     for (let i = 0; i < 24; i++) {
       const groupOffset = Math.floor(i / 6) * 10;
       const x = 18 + i * 18 + groupOffset;
-      ctx.fillStyle = '#0f1318';
+      ctx.fillStyle = '#0d1117';
       ctx.fillRect(x, 30, 13, 26);
       let col = '#64748b';
       if (i < 8) col = '#2563eb';
@@ -432,27 +523,35 @@ function makePanelTexture(type) {
   return new THREE.CanvasTexture(c);
 }
 
-// ================= MATERIALES =================
-const matFloor = new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.78, metalness: 0.05 });
-const matOfficeFloor = new THREE.MeshStandardMaterial({ color: 0xe2e6ec, roughness: 0.65, metalness: 0.05 });
-const matWall = new THREE.MeshStandardMaterial({ color: 0xf1f3f6, roughness: 0.88, metalness: 0.02 });
-const matWallExt = new THREE.MeshStandardMaterial({ color: 0xdbe1e8, roughness: 0.9 });
-const matGlass = new THREE.MeshStandardMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.15 });
-const matSteel = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.65 });
-const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1e242b, roughness: 0.5, metalness: 0.55 });
-const matWood = new THREE.MeshStandardMaterial({ color: 0xbba286, roughness: 0.7, metalness: 0.05 });
-const matMachine = new THREE.MeshStandardMaterial({ color: 0x3b5978, roughness: 0.42, metalness: 0.35 });
-const matRed = new THREE.MeshStandardMaterial({ color: 0xa62626, roughness: 0.38, metalness: 0.2 });
-const matBox = new THREE.MeshStandardMaterial({ color: 0xc2a887, roughness: 0.85 });
-const matSafety = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.7 });
-const matChair = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+// ================= MATERIALES PBR =================
+const matFloor = new THREE.MeshStandardMaterial({ map: makeConcreteTexture(), roughness: 0.72, metalness: 0.08 });
+const matOfficeFloor = new THREE.MeshStandardMaterial({ map: makeOfficeTileTexture(), roughness: 0.55, metalness: 0.06 });
+const matWall = new THREE.MeshStandardMaterial({ color: 0xf1f4f8, roughness: 0.88, metalness: 0.02 });
+const matWallExt = new THREE.MeshStandardMaterial({ color: 0xd8dfe8, roughness: 0.88 });
+const matBaseboard = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6, metalness: 0.25 });
+const matGlass = new THREE.MeshStandardMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.2 });
+const matSteel = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.38, metalness: 0.72 });
+const matChrome = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.18, metalness: 0.92 });
+const matCopper = new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.3, metalness: 0.85 });
+const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1b2128, roughness: 0.45, metalness: 0.6 });
+const matWood = new THREE.MeshStandardMaterial({ color: 0xc2a685, roughness: 0.65, metalness: 0.04 });
+const matPallet = new THREE.MeshStandardMaterial({ color: 0xb59164, roughness: 0.88 });
+const matMachine = new THREE.MeshStandardMaterial({ color: 0x2f5375, roughness: 0.36, metalness: 0.42 });
+const matMachineLight = new THREE.MeshStandardMaterial({ color: 0xdce3ec, roughness: 0.4, metalness: 0.25 });
+const matHazard = new THREE.MeshStandardMaterial({ map: makeHazardStripeTexture(), roughness: 0.6 });
+const matRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.34, metalness: 0.25 });
+const matRackOrange = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45, metalness: 0.3 });
+const matRackBlue = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.48, metalness: 0.45 });
+const matBox = new THREE.MeshStandardMaterial({ color: 0xc8ad8a, roughness: 0.85 });
+const matBinBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4, metalness: 0.1 });
+const matSafety = new THREE.MeshStandardMaterial({ color: 0xd4a72c, roughness: 0.65 });
+const matChair = new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.78 });
 
 // ================= REGISTRO DE OBJETOS INTERACTIVOS =================
 const interactables = [];
 const labelsData = [];
 
 function registerInteractive(mesh, info, labelPos) {
-  // Clonar material para poder resaltar individualmente en hover/selección
   if (Array.isArray(mesh.material)) {
     mesh.material = mesh.material.map(m => m.clone());
   } else if (mesh.material) {
@@ -475,34 +574,34 @@ function registerInteractive(mesh, info, labelPos) {
   }
 }
 
-function addBox(w, h, d, mat, x, y, z, shadow = true) {
+function addBox(w, h, d, mat, x, y, z, shadow = true, parent = scene) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
   m.castShadow = shadow;
   m.receiveShadow = true;
-  scene.add(m);
+  parent.add(m);
   return m;
 }
 
-// ================= ESTRUCTURA DE LA NAVE (20m x 16m = 320 m²) =================
+// ================= ESTRUCTURA ARQUITECTÓNICA DE LA NAVE (20m x 16m) =================
 const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 16), matFloor);
 floor.position.set(0, -0.1, 0);
 floor.receiveShadow = true;
 scene.add(floor);
 
-// Zócalo / base arquitectónica sutil
+// Zócalo / base arquitectónica
 const plinth = new THREE.Mesh(
-  new THREE.BoxGeometry(21.2, 0.14, 17.2),
-  new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 })
+  new THREE.BoxGeometry(21.4, 0.16, 17.4),
+  new THREE.MeshStandardMaterial({ color: 0x8f9dad, roughness: 0.88 })
 );
-plinth.position.set(0, -0.27, 0);
+plinth.position.set(0, -0.28, 0);
 plinth.receiveShadow = true;
 scene.add(plinth);
 
 // Piso diferenciado Oficina y Recepción
 addBox(8, 0.02, 16, matOfficeFloor, -6, 0.01, 0, false);
 
-// Líneas de pasillo de seguridad en planta
+// Líneas de pasillo de seguridad
 addBox(0.12, 0.015, 15.2, matSafety, -1.5, 0.012, 0, false);
 addBox(11.2, 0.015, 0.12, matSafety, 4.1, 0.012, 2.0, false);
 
@@ -516,72 +615,113 @@ lblProd.position.set(4.5, 0.025, 1.0); scene.add(lblProd);
 const lblAlm = makeZoneFloorLabel("ALMACÉN Y CALIDAD", "N-17 · RESERVA N-19/20", "#d97706");
 lblAlm.position.set(4.5, 0.025, 3.3); scene.add(lblAlm);
 
-// Muros perimetrales (corte arquitectónico)
-addBox(20.2, 4.2, 0.22, matWall, 0, 2.1, -8.1);     // Muro Norte
-addBox(0.22, 4.2, 16.2, matWall, -10.1, 2.1, 0);   // Muro Oeste
-addBox(0.22, 1.0, 16.2, matWallExt, 10.1, 0.5, 0); // Muro Este (corte)
-addBox(20.2, 0.7, 0.22, matWallExt, 0, 0.35, 8.1); // Muro Sur (corte)
+// Muros perimetrales + zoclos
+addBox(20.2, 4.2, 0.24, matWall, 0, 2.1, -8.12);     // Muro Norte
+addBox(20.0, 0.14, 0.04, matBaseboard, 0, 0.07, -7.98, false);
+addBox(0.24, 4.2, 16.2, matWall, -10.12, 2.1, 0);   // Muro Oeste
+addBox(0.04, 0.14, 16.0, matBaseboard, -9.98, 0.07, 0, false);
+addBox(0.24, 1.0, 16.2, matWallExt, 10.12, 0.5, 0); // Muro Este (corte)
+addBox(20.2, 0.7, 0.24, matWallExt, 0, 0.35, 8.12); // Muro Sur (corte)
 
-// División Oficina Administrativa / Recepción
-addBox(7.8, 3.0, 0.16, matWall, -6.1, 1.5, 0);
-// División Cancelería de Vidrio Oficina -> Planta
-addBox(0.12, 1.0, 7.8, matWall, -2.0, 0.5, -4.0);
-const glassWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.0, 7.8), matGlass);
+// Columnas estructurales de acero (vigas H) en muro norte y oeste
+function buildSteelColumn(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 2.1, z);
+  addBox(0.22, 4.2, 0.04, matSteel, 0, 0, -0.09, true, g);
+  addBox(0.22, 4.2, 0.04, matSteel, 0, 0, 0.09, true, g);
+  addBox(0.04, 4.2, 0.18, matSteel, 0, 0, 0, true, g);
+  scene.add(g);
+}
+[-9.85, -3.5, 3.0, 9.85].forEach(cx => buildSteelColumn(cx, -7.9));
+[-2.5, 3.5, 7.8].forEach(cz => buildSteelColumn(-9.9, cz));
+
+// Viga estructural superior en muro norte (estética nave industrial)
+addBox(20.0, 0.18, 0.16, matSteel, 0, 4.05, -7.85);
+
+// División Oficina Administrativa / Recepción con puerta de acceso
+addBox(5.6, 3.0, 0.16, matWall, -7.2, 1.5, 0);
+addBox(1.1, 3.0, 0.16, matWall, -2.55, 1.5, 0);
+addBox(1.1, 0.85, 0.16, matWall, -3.75, 2.575, 0); // Dintel de puerta
+addBox(1.14, 0.06, 0.19, matSteel, -3.75, 2.15, 0); // Marco superior puerta
+
+// Cancelería de vidrio Oficina -> Planta con postes de aluminio
+addBox(0.14, 1.0, 7.8, matWall, -2.0, 0.5, -4.0);
+const glassWall = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.0, 7.8), matGlass);
 glassWall.position.set(-2.0, 2.0, -4.0);
 scene.add(glassWall);
-addBox(0.14, 0.12, 7.8, matSteel, -2.0, 3.05, -4.0);
+addBox(0.14, 0.1, 7.8, matSteel, -2.0, 3.05, -4.0);
+[-7.8, -5.9, -4.0, -2.1, -0.2].forEach(gz => addBox(0.08, 2.05, 0.08, matSteel, -2.0, 2.02, gz));
 
-// ================= GABINETE MURAL MDF 9U (KAVE-MDF-01) =================
+// ================= GABINETE MURAL MDF 9U DETALLADO (KAVE-MDF-01) =================
 const rackGroup = new THREE.Group();
-rackGroup.position.set(-8.2, 2.15, -7.62);
+rackGroup.position.set(-8.2, 2.15, -7.6);
 scene.add(rackGroup);
 
-const rackW = 0.78, rackH = 1.05, rackD = 0.62;
-const rBack = new THREE.Mesh(new THREE.BoxGeometry(rackW, rackH, 0.04), matDarkMetal);
-rBack.position.set(0, 0, -rackD/2); rBack.castShadow = true; rackGroup.add(rBack);
-const rTop = new THREE.Mesh(new THREE.BoxGeometry(rackW, 0.04, rackD), matDarkMetal);
-rTop.position.set(0, rackH/2, 0); rackGroup.add(rTop);
-const rBot = new THREE.Mesh(new THREE.BoxGeometry(rackW, 0.04, rackD), matDarkMetal);
-rBot.position.set(0, -rackH/2, 0); rackGroup.add(rBot);
-const rLeft = new THREE.Mesh(new THREE.BoxGeometry(0.04, rackH, rackD), matDarkMetal);
-rLeft.position.set(-rackW/2, 0, 0); rackGroup.add(rLeft);
-const rRight = new THREE.Mesh(new THREE.BoxGeometry(0.04, rackH, rackD), matDarkMetal);
-rRight.position.set(rackW/2, 0, 0); rackGroup.add(rRight);
+const rackW = 0.80, rackH = 1.08, rackD = 0.64;
+const rBack = addBox(rackW, rackH, 0.04, matDarkMetal, 0, 0, -rackD/2, true, rackGroup);
+const rTop = addBox(rackW, 0.04, rackD, matDarkMetal, 0, rackH/2, 0, true, rackGroup);
+addBox(rackW, 0.04, rackD, matDarkMetal, 0, -rackH/2, 0, true, rackGroup);
+addBox(0.04, rackH, rackD, matDarkMetal, -rackW/2, 0, 0, true, rackGroup);
+addBox(0.04, rackH, rackD, matDarkMetal, rackW/2, 0, 0, true, rackGroup);
 
-// Ventilador superior giratorio del gabinete
-const fanHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 20), matSteel);
+// Rieles metálicos verticales internos con perforaciones
+addBox(0.03, rackH - 0.08, 0.02, matChrome, -rackW/2 + 0.04, 0, rackD/2 - 0.09, false, rackGroup);
+addBox(0.03, rackH - 0.08, 0.02, matChrome, rackW/2 - 0.04, 0, rackD/2 - 0.09, false, rackGroup);
+
+// Barra de tierra física de cobre en lateral derecho
+addBox(0.025, 0.36, 0.05, matCopper, rackW/2 + 0.02, -0.25, -0.05, false, rackGroup);
+
+// Ventilador superior giratorio con rejilla
+const fanHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 24), matSteel);
 fanHousing.position.set(0, rackH/2 + 0.03, 0);
 rackGroup.add(fanHousing);
 const fanBlades = new THREE.Group();
 fanBlades.position.set(0, rackH/2 + 0.055, 0);
-for (let b = 0; b < 4; b++) {
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.01, 0.035), matDarkMetal);
-  blade.rotation.y = (b * Math.PI) / 4;
+for (let b = 0; b < 5; b++) {
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.01, 0.032), matDarkMetal);
+  blade.rotation.y = (b * Math.PI) / 5;
   fanBlades.add(blade);
 }
 rackGroup.add(fanBlades);
 
-// Puerta de vidrio con bisagra izquierda
+// Puerta de vidrio templado con marco perimetral metálico y cerradura
 const doorPivot = new THREE.Group();
 doorPivot.position.set(-rackW/2 + 0.02, 0, rackD/2);
 rackGroup.add(doorPivot);
-const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.04, rackH - 0.04, 0.025), matGlass);
-doorFrame.position.set((rackW - 0.04)/2, 0, 0);
-doorPivot.add(doorFrame);
-const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.04), matSteel);
-doorHandle.position.set(rackW - 0.09, 0, 0.02);
-doorPivot.add(doorHandle);
+const dw = rackW - 0.04, dh = rackH - 0.04;
+const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(dw - 0.08, dh - 0.08, 0.016), matGlass);
+doorGlass.position.set(dw/2, 0, 0); doorPivot.add(doorGlass);
+addBox(dw, 0.045, 0.028, matDarkMetal, dw/2, dh/2 - 0.022, 0, false, doorPivot);
+addBox(dw, 0.045, 0.028, matDarkMetal, dw/2, -dh/2 + 0.022, 0, false, doorPivot);
+addBox(0.045, dh, 0.028, matDarkMetal, 0.022, 0, 0, false, doorPivot);
+addBox(0.045, dh, 0.028, matDarkMetal, dw - 0.022, 0, 0, false, doorPivot);
+const doorHandle = addBox(0.028, 0.14, 0.04, matChrome, dw - 0.045, 0, 0.022, false, doorPivot);
+
+// Patch cords curvos frontales (U8 Patch Panel -> U7 Switch)
+const patchColors = [0x2563eb, 0x2563eb, 0x10b981, 0x0f766e, 0xd97706, 0x6366f1];
+patchColors.forEach((col, idx) => {
+  const x = -0.24 + idx * 0.095;
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(x, 0.31, rackD/2 - 0.05),
+    new THREE.Vector3(x, 0.27, rackD/2 - 0.005),
+    new THREE.Vector3(x, 0.205, rackD/2 - 0.05)
+  ]);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 12, 0.006, 6, false),
+    new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 })
+  );
+  rackGroup.add(tube);
+});
 
 // LEDs parpadeantes del rack
 const blinkLeds = [];
 function addRackLed(y, x, color) {
   const led = new THREE.Mesh(
-    new THREE.SphereGeometry(0.012, 8, 8),
+    new THREE.SphereGeometry(0.011, 8, 8),
     new THREE.MeshBasicMaterial({ color })
   );
-  led.position.set(x, y, rackD/2 - 0.04);
+  led.position.set(x, y, rackD/2 - 0.045);
   rackGroup.add(led);
-  blinkLeds.push({ mesh: led, phase: Math.random() * Math.PI * 2, speed: 2 + Math.random() * 5 });
+  blinkLeds.push({ mesh: led, phase: Math.random() * Math.PI * 2, speed: 2.5 + Math.random() * 5 });
 }
 
 // 9 Unidades de Rack (U1 abajo -> U9 arriba)
@@ -616,77 +756,105 @@ const rackUnits = [
 ];
 
 rackUnits.forEach((ru, i) => {
-  const y = -0.42 + i * 0.105;
+  const y = -0.43 + i * 0.106;
   if (ru.u === "U2") return;
   const mats = [
     matDarkMetal, matDarkMetal, matDarkMetal, matDarkMetal,
-    ru.tex ? new THREE.MeshStandardMaterial({ map: makePanelTexture(ru.tex), roughness: 0.4, metalness: 0.3 }) : matSteel,
+    ru.tex ? new THREE.MeshStandardMaterial({ map: makePanelTexture(ru.tex), roughness: 0.38, metalness: 0.3 }) : matSteel,
     matDarkMetal
   ];
-  const uMesh = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.1, 0.088, rackD - 0.14), mats);
-  uMesh.position.set(0, y, 0.02);
+  const uMesh = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.12, 0.088, rackD - 0.15), mats);
+  uMesh.position.set(0, y, 0.015);
   rackGroup.add(uMesh);
   if (ru.u === "U7" || ru.u === "U6" || ru.u === "U3") {
-    addRackLed(y + 0.01, -0.26, 0x22c55e);
-    addRackLed(y + 0.01, -0.22, ru.u === "U6" ? 0xf59e0b : 0x38bdf8);
+    addRackLed(y + 0.01, -0.27, 0x22c55e);
+    addRackLed(y + 0.01, -0.23, ru.u === "U6" ? 0xf59e0b : 0x38bdf8);
   }
   registerInteractive(uMesh, {
     title: ru.name, cat: ru.cat, desc: ru.desc, specs: ru.specs, vlan: ru.vlan,
-    camPos: new THREE.Vector3(-8.2, 2.2, -5.5), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
+    camPos: new THREE.Vector3(-8.2, 2.2, -5.45), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
   });
 });
 
-// Etiqueta general del Rack
 registerInteractive(rTop, {
   short: "MDF 9U (KAVE-MDF-01)", title: "Gabinete Mural KAVE-MDF-01 (9U)", cat: "SITE / MDF Principal", vlan: "all",
-  desc: "Gabinete mural de 9U y 60 cm de profundidad con cerradura con llave y barra de tierra física (< 5 Ω). Haz clic en 'Puerta Rack' y selecciona cada unidad U1–U9.",
+  desc: "Gabinete mural de 9U y 60 cm de profundidad con puerta de vidrio templado, cerradura con llave y barra de tierra física de cobre (< 5 Ω). Abre la puerta y selecciona cada unidad U1–U9.",
   specs: [["Ubicación","Oficina Administrativa (1.80 m)"],["Ocupación","8U en uso · 1U libre"],["Temperatura pico","34 °C (Mejora: 2º ventilador)"],["Seguridad","Puerta con llave + Extintor CO₂ a 4 m"]],
-  camPos: new THREE.Vector3(-8.2, 2.25, -5.45), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
-}, new THREE.Vector3(-8.2, 2.95, -7.6));
+  camPos: new THREE.Vector3(-8.2, 2.25, -5.4), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
+}, new THREE.Vector3(-8.2, 2.98, -7.6));
 
-// ================= EXTINTOR CO₂ (a 4 metros del Rack) =================
+// ================= EXTINTOR CO₂ DETALLADO + SEÑALÉTICA =================
 const extGroup = new THREE.Group();
-extGroup.position.set(-4.2, 1.05, -7.85);
-const extBody = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.62, 18), matRed);
+extGroup.position.set(-4.2, 1.05, -7.84);
+const extBody = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.56, 22), matRed);
 extBody.castShadow = true; extGroup.add(extBody);
-const extHorn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 12), matDarkMetal);
-extHorn.position.set(0.11, 0.25, 0.04); extHorn.rotation.z = -0.4; extGroup.add(extHorn);
+const extShoulder = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), matRed);
+extShoulder.position.y = 0.28; extGroup.add(extShoulder);
+const extValve = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.1, 12), matChrome);
+extValve.position.y = 0.41; extGroup.add(extValve);
+addBox(0.12, 0.02, 0.025, matDarkMetal, -0.04, 0.44, 0, false, extGroup); // Manija
+const extHorn = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.22, 14), matDarkMetal);
+extHorn.position.set(0.14, 0.28, 0.05); extHorn.rotation.z = -0.35; extGroup.add(extHorn);
+// Letrero oficial de pared
+const extSign = new THREE.Mesh(
+  new THREE.BoxGeometry(0.46, 0.28, 0.015),
+  new THREE.MeshStandardMaterial({ map: makeSignTexture("EXTINTOR", "CO₂"), roughness: 0.4 })
+);
+extSign.position.set(0, 0.88, -0.14);
+extGroup.add(extSign);
 scene.add(extGroup);
+
 registerInteractive(extBody, {
   short: "Extintor CO₂ (4 m)", title: "Extintor de CO₂ (Seguridad Física)", cat: "Seguridad del SITE", vlan: "all",
   desc: "Extintor de dióxido de carbono (apto para incendios eléctricos sin dejar residuo conductivo), ubicado a 4 metros exactos del gabinete MDF.",
   specs: [["Agente","CO₂ (Fuegos clase B y C)"],["Distancia al MDF","4.0 metros"],["Estado","Vigente y señalizado"]],
-  camPos: new THREE.Vector3(-4.2, 1.7, -5.2), camTarget: new THREE.Vector3(-4.2, 1.1, -7.8)
-}, new THREE.Vector3(-4.2, 1.65, -7.8));
+  camPos: new THREE.Vector3(-4.2, 1.75, -5.2), camTarget: new THREE.Vector3(-4.2, 1.25, -7.8)
+}, new THREE.Vector3(-4.2, 2.25, -7.8));
 
-// ================= ESCRITORIOS, SILLAS Y ESTACIONES DE TRABAJO =================
+// ================= ESTACIONES DE TRABAJO DETALLADAS =================
 function buildDesk(x, z, rotY, pcName, nodeId, portId, role, vlan = "10") {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.75), matWood);
-  top.position.y = 0.75; top.castShadow = true; top.receiveShadow = true; g.add(top);
-  const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.75, 0.68), matSteel); leg1.position.set(-0.68, 0.375, 0); g.add(leg1);
-  const leg2 = leg1.clone(); leg2.position.x = 0.68; g.add(leg2);
+  // Cubierta + estructura metálica
+  addBox(1.52, 0.055, 0.76, matWood, 0, 0.75, 0, true, g);
+  addBox(0.05, 0.74, 0.68, matSteel, -0.7, 0.37, 0, true, g);
+  addBox(0.05, 0.74, 0.68, matSteel, 0.7, 0.37, 0, true, g);
+  addBox(1.36, 0.05, 0.05, matSteel, 0, 0.70, -0.30, false, g); // Travesaño
 
-  // Silla ergonómica simple
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.44), matChair);
-  seat.position.set(0, 0.46, 0.52); seat.castShadow = true; g.add(seat);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.46, 0.06), matChair);
-  back.position.set(0, 0.72, 0.72); back.castShadow = true; g.add(back);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 8), matSteel);
-  stem.position.set(0, 0.22, 0.52); g.add(stem);
+  // Silla ergonómica con base de 5 patas y descansabrazos
+  const chair = new THREE.Group(); chair.position.set(0, 0, 0.56);
+  addBox(0.46, 0.06, 0.44, matChair, 0, 0.46, 0, true, chair);
+  addBox(0.44, 0.48, 0.055, matChair, 0, 0.74, 0.20, true, chair);
+  addBox(0.04, 0.2, 0.28, matDarkMetal, -0.24, 0.58, 0.02, false, chair);
+  addBox(0.04, 0.2, 0.28, matDarkMetal, 0.24, 0.58, 0.02, false, chair);
+  const pist = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.38, 10), matChrome);
+  pist.position.y = 0.25; chair.add(pist);
+  for (let s = 0; s < 5; s++) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.03), matDarkMetal);
+    const ang = (s * Math.PI * 2) / 5;
+    leg.position.set(Math.cos(ang) * 0.13, 0.06, Math.sin(ang) * 0.13);
+    leg.rotation.y = -ang;
+    chair.add(leg);
+  }
+  g.add(chair);
 
-  // Monitor con pantalla iluminada
+  // Monitor delgado + base + teclado + mouse + gabinete PC SFF
   const accent = vlan === "10" ? "#2563eb" : "#0f766e";
   const screenTex = makeScreenTexture(`${pcName} · V${vlan}`, accent);
   const monMats = [
     matDarkMetal, matDarkMetal, matDarkMetal, matDarkMetal,
-    new THREE.MeshStandardMaterial({ map: screenTex, emissive: new THREE.Color(accent), emissiveIntensity: 0.16, roughness: 0.25 }),
+    new THREE.MeshStandardMaterial({ map: screenTex, emissive: new THREE.Color(accent), emissiveIntensity: 0.16, roughness: 0.22 }),
     matDarkMetal
   ];
-  const mon = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.04), monMats);
-  mon.position.set(0, 1.02, -0.15); mon.castShadow = true; g.add(mon);
-  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.08), matSteel);
-  stand.position.set(0, 0.82, -0.15); g.add(stand);
+  const mon = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.03), monMats);
+  mon.position.set(0, 1.03, -0.18); mon.castShadow = true; g.add(mon);
+  addBox(0.06, 0.16, 0.04, matSteel, 0, 0.86, -0.20, false, g);
+  addBox(0.22, 0.015, 0.16, matSteel, 0, 0.785, -0.18, false, g);
+  // Teclado y mouse
+  addBox(0.38, 0.014, 0.13, matDarkMetal, -0.04, 0.785, 0.06, false, g);
+  addBox(0.06, 0.018, 0.10, matDarkMetal, 0.24, 0.787, 0.06, false, g);
+  // Torre PC SFF
+  addBox(0.11, 0.31, 0.32, matDarkMetal, 0.56, 0.93, -0.14, true, g);
+  addBox(0.012, 0.012, 0.012, new THREE.MeshBasicMaterial({ color: 0x22c55e }), 0.56, 1.03, 0.022, false, g);
 
   scene.add(g);
 
@@ -708,56 +876,116 @@ function buildDesk(x, z, rotY, pcName, nodeId, portId, role, vlan = "10") {
   });
 }
 
+// Teléfono IP detallado (base angulada + auricular + pantalla LCD)
+function buildIpPhone(x, y, z, info, labelPos) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const body = addBox(0.22, 0.08, 0.19, matDarkMetal, 0, 0.04, 0, true, g);
+  const screen = addBox(0.10, 0.05, 0.01, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), 0.03, 0.09, -0.04, false, g);
+  screen.rotation.x = -0.5;
+  addBox(0.055, 0.04, 0.21, matChair, -0.07, 0.095, 0, true, g); // Auricular
+  scene.add(g);
+  registerInteractive(body, info, labelPos);
+}
+
 // Oficina Administrativa (VLAN 10)
 buildDesk(-8.0, -5.2, 0, "KAVE-PC-01", "N-04", "P04", "Dirección", "10");
 buildDesk(-5.2, -5.2, 0, "KAVE-PC-02", "N-05", "P05", "Administración", "10");
 buildDesk(-8.0, -2.5, Math.PI, "KAVE-PC-03", "N-06", "P06", "Ventas", "10");
 buildDesk(-5.2, -2.5, Math.PI, "KAVE-PC-04", "N-07", "P07", "Jefe de Producción", "10");
 
-// Teléfono IP Oficina (KAVE-TEL-01 · N-09)
-const tel1 = addBox(0.22, 0.12, 0.18, matDarkMetal, -7.45, 0.84, -5.15);
-registerInteractive(tel1, {
+buildIpPhone(-8.55, 0.78, -5.22, {
   short: "Oficina · TEL-01", title: "Teléfono IP KAVE-TEL-01 (Ext. 100)", cat: "Oficina · VLAN 30 Voz (QoS)", vlan: "30",
   desc: "Teléfono VoIP de Dirección alimentado por PoE desde SW-KAVE-01 con prioridad QoS en VLAN 30.",
   specs: [["Modelo","Grandstream GXP1625 (PoE)"],["Nodo / Puerto","N-09 ⇄ P09"],["IP / VLAN","192.168.30.20 (VLAN 30)"]]
-}, new THREE.Vector3(-7.45, 1.35, -5.15));
+}, new THREE.Vector3(-8.55, 1.35, -5.22));
 
-// Multifuncional Epson L6270 (N-08)
-const mfp = addBox(0.55, 0.52, 0.48, matWall, -3.2, 0.65, -6.5);
-addBox(0.65, 0.42, 0.55, matSteel, -3.2, 0.21, -6.5);
-registerInteractive(mfp, {
+// Multifuncional Epson L6270 detallada (N-08)
+const mfpGroup = new THREE.Group(); mfpGroup.position.set(-3.2, 0, -6.5);
+addBox(0.66, 0.44, 0.56, matSteel, 0, 0.22, 0, true, mfpGroup); // Mueble base
+const mfpBody = addBox(0.56, 0.36, 0.48, matMachineLight, 0, 0.62, 0, true, mfpGroup);
+addBox(0.56, 0.05, 0.48, matDarkMetal, 0, 0.825, 0, true, mfpGroup); // Tapa escáner
+addBox(0.36, 0.08, 0.14, matDarkMetal, 0, 0.52, 0.22, false, mfpGroup); // Bandeja papel
+addBox(0.12, 0.05, 0.04, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), 0.14, 0.76, 0.245, false, mfpGroup); // Pantalla
+scene.add(mfpGroup);
+registerInteractive(mfpBody, {
   short: "MFP-01 (N-08)", title: "Multifuncional KAVE-MFP-01", cat: "Oficina · VLAN 10 Admin", vlan: "10",
   desc: "Impresora multifuncional compartida por red mediante el servidor KAVE-SRV-01.",
   specs: [["Modelo","Epson EcoTank L6270"],["Nodo / Puerto","N-08 ⇄ P08"],["IP Fija","192.168.10.5 (VLAN 10)"]]
-}, new THREE.Vector3(-3.2, 1.15, -6.5));
+}, new THREE.Vector3(-3.2, 1.25, -6.5));
 
-// ================= RECEPCIÓN Y ACCESO (Tel IP + Cámara 1) =================
-addBox(2.4, 1.05, 0.7, matWood, -6.2, 0.525, 3.2);
-const tel2 = addBox(0.24, 0.14, 0.2, matDarkMetal, -6.2, 1.12, 3.2);
-registerInteractive(tel2, {
+// ================= RECEPCIÓN Y ACCESO =================
+// Mostrador de recepción en L
+addBox(2.5, 1.05, 0.68, matWood, -6.2, 0.525, 3.2);
+addBox(2.54, 0.05, 0.72, matMachineLight, -6.2, 1.07, 3.2);
+addBox(2.4, 0.14, 0.04, matSteel, -6.2, 0.07, 3.55);
+buildIpPhone(-6.2, 1.1, 3.2, {
   short: "Recepción · TEL-02", title: "Teléfono IP KAVE-TEL-02 (Ext. 101)", cat: "Recepción · VLAN 30 Voz (QoS)", vlan: "30",
   desc: "Teléfono VoIP alimentado por PoE desde SW-KAVE-01 con prioridad QoS en VLAN 30.",
   specs: [["Modelo","Grandstream GXP1625 (PoE)"],["Nodo / Puerto","N-11 ⇄ P11"],["IP / VLAN","192.168.30.21 (VLAN 30)"]]
-}, new THREE.Vector3(-6.2, 1.6, 3.2));
+}, new THREE.Vector3(-6.2, 1.68, 3.2));
 
-// ================= PLANTA DE PRODUCCIÓN (4 INYECTORAS + 2 PCs + AP + CCTV) =================
+// ================= 4 MÁQUINAS INYECTORAS DE PLÁSTICO DETALLADAS =================
 function buildInjector(x, z, num) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 1.25), matMachine);
-  base.position.y = 0.425; base.castShadow = true; base.receiveShadow = true; g.add(base);
-  const clamp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 1.05), matSteel);
-  clamp.position.set(-0.7, 1.25, 0); clamp.castShadow = true; g.add(clamp);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.4, 14), matDarkMetal);
-  barrel.rotation.z = Math.PI / 2; barrel.position.set(0.85, 1.15, 0); g.add(barrel);
-  const hopper = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.55, 14), matSteel);
-  hopper.rotation.x = Math.PI; hopper.position.set(1.15, 1.65, 0); g.add(hopper);
-  // Torreta de estado verde en inyectora
-  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-  beacon.position.set(-1.2, 1.74, 0.42); g.add(beacon);
+
+  // Base industrial con franja de seguridad amarilla/negra
+  addBox(3.65, 0.12, 1.38, matHazard, 0, 0.06, 0, false, g);
+  const base = addBox(3.55, 0.76, 1.28, matMachine, 0, 0.50, 0, true, g);
+
+  // Unidad de cierre (platen fijo + móvil + 4 barras guía cromadas)
+  addBox(0.32, 0.96, 1.12, matSteel, -1.45, 1.36, 0, true, g);
+  addBox(0.28, 0.96, 1.12, matSteel, -0.15, 1.36, 0, true, g);
+  addBox(0.48, 0.66, 0.72, matDarkMetal, -0.82, 1.24, 0, true, g); // Molde metálico
+  [[-0.4, 1.68], [0.4, 1.68], [-0.4, 1.04], [0.4, 1.04]].forEach(([rz, ry]) => {
+    const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.35, 10), matChrome);
+    tie.rotation.z = Math.PI / 2;
+    tie.position.set(-0.80, ry, rz);
+    g.add(tie);
+  });
+
+  // Guarda de seguridad con ventana transparente sobre el molde
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.82, 0.03), matGlass);
+  guard.position.set(-0.80, 1.38, 0.58); g.add(guard);
+  addBox(1.18, 0.05, 0.05, matMachineLight, -0.80, 1.79, 0.58, false, g);
+
+  // Cañón de inyección con bandas calefactoras cromadas
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.55, 16), matDarkMetal);
+  barrel.rotation.z = Math.PI / 2; barrel.position.set(0.85, 1.22, 0); barrel.castShadow = true; g.add(barrel);
+  [0.35, 0.68, 1.01].forEach(bx => {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.16, 16), matChrome);
+    band.rotation.z = Math.PI / 2; band.position.set(bx, 1.22, 0); g.add(band);
+  });
+
+  // Tolva cónica de acero inoxidable para pellets
+  const hopper = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.62, 18), matChrome);
+  hopper.rotation.x = Math.PI; hopper.position.set(1.22, 1.78, 0); hopper.castShadow = true; g.add(hopper);
+  const hopperRim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08, 18), matSteel);
+  hopperRim.position.set(1.22, 2.11, 0); g.add(hopperRim);
+
+  // Consola HMI táctil orientada al operador
+  const hmiPost = addBox(0.08, 0.55, 0.08, matSteel, 0.18, 1.15, 0.68, false, g);
+  const hmiBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.30, 0.08),
+    [matDarkMetal, matDarkMetal, matDarkMetal, matDarkMetal,
+      new THREE.MeshStandardMaterial({ map: makeHmiTexture(num), emissive: 0x0ea5e9, emissiveIntensity: 0.15 }),
+      matDarkMetal]
+  );
+  hmiBox.position.set(0.18, 1.48, 0.72);
+  hmiBox.rotation.x = -0.22;
+  g.add(hmiBox);
+
+  // Torreta andón de 3 colores (verde activo)
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.45, 8), matChrome);
+  pole.position.set(-1.45, 2.02, 0.46); g.add(pole);
+  const segG = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 12), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  segG.position.set(-1.45, 2.26, 0.46); g.add(segG);
+  const segA = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 12), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.3 }));
+  segA.position.set(-1.45, 2.35, 0.46); g.add(segA);
+
   scene.add(g);
   registerInteractive(base, {
     short: `Inyectora #${num}`, title: `Máquina Inyectora de Plástico #${num}`, cat: "Planta de Producción", vlan: "20",
-    desc: "Equipo de inyección industrial de alto consumo eléctrico. El cableado Cat 6 circula por tubería EMT separada (> 30 cm) para evitar interferencia electromagnética (EMI).",
+    desc: "Equipo de inyección industrial de alto consumo eléctrico con control HMI. El cableado Cat 6 circula por charola aérea y tubería EMT separada (> 30 cm) para evitar interferencia electromagnética (EMI).",
     specs: [["Zona","Planta de Producción (120 m²)"],["Aislamiento","Separación > 30 cm de alta tensión"],["Red cercana", num <= 2 ? "KAVE-PC-05 (N-12)" : "KAVE-PC-06 (N-13)"]]
   });
 }
@@ -772,22 +1000,22 @@ buildDesk(4.6, -3.7, 0, "KAVE-PC-05", "N-12", "P12", "Piso Inyectora 2", "20");
 buildDesk(4.6, -0.1, Math.PI, "KAVE-PC-06", "N-13", "P13", "Ensamble / Registro Producción", "20");
 
 // Access Point en el techo (N-14) + Domo de cobertura Wi-Fi
-const apMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 24), matWall);
+const apMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.065, 28), matMachineLight);
 apMesh.position.set(3.5, 3.85, -2.5);
 scene.add(apMesh);
 const apRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.08, 0.11, 20),
+  new THREE.RingGeometry(0.08, 0.11, 24),
   new THREE.MeshBasicMaterial({ color: 0x3b82f6, side: THREE.DoubleSide })
 );
 apRing.rotation.x = Math.PI / 2;
-apRing.position.set(3.5, 3.81, -2.5);
+apRing.position.set(3.5, 3.812, -2.5);
 scene.add(apRing);
 
 const wifiGroup = new THREE.Group();
 wifiGroup.visible = false;
 const wifiDome = new THREE.Mesh(
   new THREE.SphereGeometry(9.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
+  new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false })
 );
 wifiDome.position.set(3.5, 0.05, -2.5);
 wifiGroup.add(wifiDome);
@@ -807,7 +1035,7 @@ registerInteractive(apMesh, {
   camPos: new THREE.Vector3(6.8, 4.6, 1.2), camTarget: new THREE.Vector3(3.5, 3.6, -2.5)
 }, new THREE.Vector3(3.5, 4.2, -2.5));
 
-// 3 Cámaras CCTV PoE (VLAN 40) + Conos de visión
+// 3 Cámaras CCTV Bullet PoE detalladas + Conos de visión
 const cctvGroup = new THREE.Group();
 cctvGroup.visible = false;
 scene.add(cctvGroup);
@@ -817,21 +1045,24 @@ function buildCamera(x, y, z, lookAtVec, name, nodeId, portId, ip, area) {
   camHolder.position.set(x, y, z);
   camHolder.lookAt(lookAtVec);
 
-  const cam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.28), matWall);
-  cam.castShadow = true; camHolder.add(cam);
-  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 12), matDarkMetal);
-  lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.15); camHolder.add(lens);
+  // Soporte metálico + cuerpo bullet + visera protectora + lente
+  addBox(0.08, 0.08, 0.14, matSteel, 0, -0.06, -0.12, false, camHolder);
+  const cam = addBox(0.16, 0.14, 0.28, matMachineLight, 0, 0, 0, true, camHolder);
+  addBox(0.18, 0.025, 0.32, matWall, 0, 0.08, 0.02, false, camHolder); // Visera
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 16), matDarkMetal);
+  lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.155); camHolder.add(lens);
+  const irRing = new THREE.Mesh(new THREE.RingGeometry(0.032, 0.044, 16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  irRing.position.set(0, 0, 0.182); camHolder.add(irRing);
   scene.add(camHolder);
 
-  // Cono de visión CCTV
   const coneLen = 6.2;
   const coneGeo = new THREE.ConeGeometry(2.6, coneLen, 20, 1, true);
   coneGeo.translate(0, -coneLen / 2, 0);
   coneGeo.rotateX(-Math.PI / 2);
-  const coneMat = new THREE.MeshBasicMaterial({
-    color: 0xf59e0b, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
-  });
-  const cone = new THREE.Mesh(coneGeo, coneMat);
+  const cone = new THREE.Mesh(
+    coneGeo,
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false })
+  );
   cone.position.set(x, y, z);
   cone.lookAt(lookAtVec);
   cctvGroup.add(cone);
@@ -847,22 +1078,34 @@ buildCamera(-9.8, 3.2, 6.2, new THREE.Vector3(-5.5, 0.8, 3.2), "KAVE-CAM-01", "N
 buildCamera(4.6, 3.6, -7.8, new THREE.Vector3(4.6, 0.8, -2.5), "KAVE-CAM-02", "N-15", "P15", "192.168.40.12", "Planta Pared Norte");
 buildCamera(8.8, 3.2, 6.8, new THREE.Vector3(3.2, 0.8, 4.5), "KAVE-CAM-03", "N-18", "P18", "192.168.40.13", "Almacén");
 
-// ================= ALMACÉN Y CALIDAD =================
+// ================= ALMACÉN: RACKS INDUSTRIALES CON TARIMAS Y CAJAS =================
 function buildStorageRack(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
-  for (let px of [-1.2, 1.2]) {
-    for (let pz of [-0.45, 0.45]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.7, 0.08), matSteel);
-      post.position.set(px, 1.35, pz); g.add(post);
+  // Postes verticales azul industrial
+  for (let px of [-1.25, 1.25]) {
+    for (let pz of [-0.46, 0.46]) {
+      addBox(0.08, 2.85, 0.08, matRackBlue, px, 1.425, pz, true, g);
     }
+    // Travesaños laterales
+    addBox(0.05, 0.05, 0.92, matRackBlue, px, 0.9, 0, false, g);
+    addBox(0.05, 0.05, 0.92, matRackBlue, px, 1.85, 0, false, g);
   }
-  for (let sy of [0.9, 1.8, 2.6]) {
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.06, 0.95), matSteel);
-    shelf.position.y = sy; g.add(shelf);
-    if (sy < 2.5) {
-      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.65), matBox);
-      b1.position.set(-0.6, sy + 0.31, 0); b1.castShadow = true; g.add(b1);
-      const b2 = b1.clone(); b2.position.x = 0.45; g.add(b2);
+  // Vigas horizontales naranja + tarimas de madera + cajas y contenedores plásticos
+  for (let sy of [0.95, 1.85, 2.7]) {
+    addBox(2.58, 0.08, 0.06, matRackOrange, 0, sy, 0.46, true, g);
+    addBox(2.58, 0.08, 0.06, matRackOrange, 0, sy, -0.46, true, g);
+    if (sy < 2.6) {
+      // 2 tarimas por nivel
+      for (let tx of [-0.62, 0.62]) {
+        addBox(1.06, 0.09, 0.88, matPallet, tx, sy + 0.085, 0, true, g);
+        if (tx < 0) {
+          addBox(0.76, 0.56, 0.66, matBox, tx, sy + 0.41, 0, true, g);
+        } else {
+          // Contenedores plásticos de producto terminado
+          addBox(0.42, 0.34, 0.58, matBinBlue, tx - 0.23, sy + 0.30, 0, true, g);
+          addBox(0.42, 0.34, 0.58, matBinBlue, tx + 0.23, sy + 0.30, 0, true, g);
+        }
+      }
     }
   }
   scene.add(g);
@@ -879,7 +1122,7 @@ registerInteractive(reservePlate, {
   specs: [["Nodos","N-19 y N-20"],["Puertos Patch","P19 y P20 (Reserva)"],["Distancia al MDF","~48 m (límite: 90 m)"]]
 }, new THREE.Vector3(9.8, 1.65, 3.6));
 
-// ================= CHAROLA AÉREA, CABLEADO CAT 6 Y PULSOS DE DATOS =================
+// ================= CHAROLA ESCALERILLA AÉREA, CABLEADO CAT 6 Y PULSOS =================
 const cableGroup = new THREE.Group();
 scene.add(cableGroup);
 const cableMeshes = [];
@@ -888,7 +1131,7 @@ const dataPackets = [];
 function addTray(x1, y1, z1, x2, y2, z2, color = 0x64748b, radius = 0.045, vlan = "all", withPackets = false) {
   const p1 = new THREE.Vector3(x1, y1, z1), p2 = new THREE.Vector3(x2, y2, z2);
   const dist = p1.distanceTo(p2);
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.3, transparent: true, opacity: 1 });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.35, transparent: true, opacity: 1 });
   const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dist, 10), mat);
   cyl.position.copy(p1).lerp(p2, 0.5);
   cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
@@ -898,7 +1141,7 @@ function addTray(x1, y1, z1, x2, y2, z2, color = 0x64748b, radius = 0.045, vlan 
 
   if (withPackets) {
     const pkt = new THREE.Mesh(
-      new THREE.SphereGeometry(radius * 2.1, 10, 10),
+      new THREE.SphereGeometry(radius * 2.0, 10, 10),
       new THREE.MeshBasicMaterial({ color })
     );
     pkt.userData.vlan = vlan;
@@ -907,26 +1150,46 @@ function addTray(x1, y1, z1, x2, y2, z2, color = 0x64748b, radius = 0.045, vlan 
   }
 }
 
-// Troncal EMT principal (gris acero)
+// Charola escalerilla principal (doble riel + peldaños)
+function buildLadderTray(x1, z1, x2, z2, y) {
+  const isX = Math.abs(x2 - x1) > Math.abs(z2 - z1);
+  if (isX) {
+    addTray(x1, y, z1 - 0.11, x2, y, z2 - 0.11, 0x64748b, 0.025, "all");
+    addTray(x1, y, z1 + 0.11, x2, y, z2 + 0.11, 0x64748b, 0.025, "all");
+    const steps = Math.floor(Math.abs(x2 - x1) / 0.65);
+    for (let i = 0; i <= steps; i++) {
+      const rx = x1 + ((x2 - x1) * i) / steps;
+      addTray(rx, y, z1 - 0.11, rx, y, z1 + 0.11, 0x64748b, 0.014, "all");
+    }
+  } else {
+    addTray(x1 - 0.11, y, z1, x2 - 0.11, y, z2, 0x64748b, 0.025, "all");
+    addTray(x1 + 0.11, y, z1, x2 + 0.11, y, z2, 0x64748b, 0.025, "all");
+    const steps = Math.floor(Math.abs(z2 - z1) / 0.65);
+    for (let i = 0; i <= steps; i++) {
+      const rz = z1 + ((z2 - z1) * i) / steps;
+      addTray(x1 - 0.11, y, rz, x1 + 0.11, y, rz, 0x64748b, 0.014, "all");
+    }
+  }
+}
+
+// Subida desde MDF y charola troncal aérea
 addTray(-8.2, 2.75, -7.6, -8.2, 3.65, -7.6, 0x64748b, 0.055, "all");
-addTray(-8.2, 3.65, -7.6, 7.5, 3.65, -7.6, 0x64748b, 0.055, "all");
-addTray(4.6, 3.65, -7.6, 4.6, 3.65, 4.2, 0x64748b, 0.05, "all");
+buildLadderTray(-8.2, -7.6, 7.5, -7.6, 3.65);
+buildLadderTray(4.6, -7.6, 4.6, 4.2, 3.65);
 
 // Ramales Cat 6 por VLAN + pulsos animados
-addTray(-8.0, 3.6, -7.6, -8.0, 3.6, -2.5, 0x2563eb, 0.026, "10", true);   // Oficina V10
-addTray(-5.2, 3.6, -7.6, -5.2, 3.6, -2.5, 0x2563eb, 0.024, "10", true);   // Oficina V10 (PC-02/04)
-addTray(-6.2, 3.6, -7.6, -6.2, 3.6, 3.2, 0x10b981, 0.026, "30", true);    // Recepción V30 Voz
-addTray(3.5, 3.65, -7.6, 3.5, 3.85, -2.5, 0x6366f1, 0.026, "wifi", true); // AP Wi-Fi
-addTray(4.6, 3.65, -3.7, 4.6, 0.9, -3.7, 0x0f766e, 0.024, "20", true);    // Bajada PC-05
-addTray(4.6, 3.65, -0.1, 4.6, 0.9, -0.1, 0x0f766e, 0.024, "20", true);    // Bajada PC-06
-addTray(4.6, 3.65, 4.2, 0.2, 3.65, 4.2, 0x0f766e, 0.024, "20", true);     // Almacén PC-07
-addTray(-8.2, 3.6, -7.6, -9.8, 3.2, 6.2, 0xd97706, 0.022, "40", true);    // CCTV Recepción
-addTray(4.6, 3.65, 4.2, 8.8, 3.2, 6.8, 0xd97706, 0.024, "40", true);      // CCTV Almacén
+addTray(-8.0, 3.6, -7.6, -8.0, 3.6, -2.5, 0x2563eb, 0.026, "10", true);
+addTray(-5.2, 3.6, -7.6, -5.2, 3.6, -2.5, 0x2563eb, 0.024, "10", true);
+addTray(-6.2, 3.6, -7.6, -6.2, 3.6, 3.2, 0x10b981, 0.026, "30", true);
+addTray(3.5, 3.65, -7.6, 3.5, 3.85, -2.5, 0x6366f1, 0.026, "wifi", true);
+addTray(4.6, 3.65, -3.7, 4.6, 0.9, -3.7, 0x0f766e, 0.024, "20", true);
+addTray(4.6, 3.65, -0.1, 4.6, 0.9, -0.1, 0x0f766e, 0.024, "20", true);
+addTray(4.6, 3.65, 4.2, 0.2, 3.65, 4.2, 0x0f766e, 0.024, "20", true);
+addTray(-8.2, 3.6, -7.6, -9.8, 3.2, 6.2, 0xd97706, 0.022, "40", true);
+addTray(4.6, 3.65, 4.2, 8.8, 3.2, 6.8, 0xd97706, 0.024, "40", true);
 
 // ================= FILTRO INTERACTIVO POR VLAN =================
-let activeVlan = 'all';
 function filterVlan(vlan) {
-  activeVlan = vlan;
   document.querySelectorAll('.vlan-chip').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.vlan === vlan);
   });
@@ -953,15 +1216,15 @@ const tourStops = [
     title: "Plásticos Kave, S.A. de C.V. (320 m²)",
     desc: "Planta industrial de un solo nivel dividida en 4 zonas: Oficina Administrativa, Recepción, Planta de Producción (4 inyectoras) y Almacén/Calidad. Opera con 1 MDF central y 0 IDFs (distancias ≤ 48 m).",
     specs: [["Topología","Estrella Simple"],["Nodos totales","24 (16 activos, 4 reserva, 4 libres)"],["Inversión Total","$108,600 MXN"],["Ahorro vs Cisco","$57,500 MXN + $9,000/año"]],
-    pos: new THREE.Vector3(16, 15, 19), target: new THREE.Vector3(0, 1.0, 0), openDoor: false
+    pos: new THREE.Vector3(16.5, 14.5, 19.5), target: new THREE.Vector3(0, 1.0, 0), openDoor: false
   },
   {
     name: "2. Gabinete MDF 9U (KAVE-MDF-01)",
     cat: "Parada 2 de 8 · SITE Principal",
     title: "Gabinete Mural 9U — Puerta Abierta",
     desc: "Corazón de la red montado a 1.80 m en Oficina Administrativa. Haz clic en cualquiera de las 9 unidades (U1–U9) para inspeccionar el Servidor Dell T150, NAS Synology, Switch PoE+ Omada, Firewall ER605 y UPS.",
-    specs: [["Ocupación","8U activas · 1U libre (U2)"],["PoE Utilizado","47 W de 250 W (18.8%)"],["Tierra física","< 5 Ω a tablero"],["Temperatura pico","34 °C (Mejora: 2º ventilador)"]],
-    pos: new THREE.Vector3(-8.2, 2.25, -5.45), target: new THREE.Vector3(-8.2, 2.15, -7.6), openDoor: true
+    specs: [["Ocupación","8U activas · 1U libre (U2)"],["PoE Utilizado","47 W de 250 W (18.8%)"],["Tierra física","< 5 Ω a tablero (barra cobre)"],["Temperatura pico","34 °C (Mejora: 2º ventilador)"]],
+    pos: new THREE.Vector3(-8.2, 2.25, -5.4), target: new THREE.Vector3(-8.2, 2.15, -7.6), openDoor: true
   },
   {
     name: "3. Seguridad Física y Extintor CO₂",
@@ -969,7 +1232,7 @@ const tourStops = [
     title: "Control de Acceso y Protección contra Incendios",
     desc: "El gabinete cuenta con cerradura con llave, acceso restringido a oficina y un extintor de CO₂ vigente ubicado a 4 metros, ideal para equipos eléctricos sin dejar residuo conductivo.",
     specs: [["Extintor","CO₂ a 4.0 m del MDF"],["Respaldo eléctrico","UPS APC 1000 VA (~20 min)"],["Respaldo datos","NAS RAID 1 + mejora Off-Site"]],
-    pos: new THREE.Vector3(-5.8, 2.3, -4.0), target: new THREE.Vector3(-6.2, 1.6, -7.8), openDoor: false
+    pos: new THREE.Vector3(-5.8, 2.3, -4.0), target: new THREE.Vector3(-6.2, 1.5, -7.8), openDoor: false
   },
   {
     name: "4. Oficina Administrativa (VLAN 10)",
@@ -983,9 +1246,9 @@ const tourStops = [
     name: "5. Planta de Producción e Inyectoras",
     cat: "Parada 5 de 8 · VLAN 20 Producción",
     title: "Planta de Inyección (4 Máquinas + 2 PCs)",
-    desc: "Las PCs de piso KAVE-PC-05 (N-12) y KAVE-PC-06 (N-13) registran órdenes y piezas hacia KAVE-SRV-01. El cableado Cat 6 viaja por tubería EMT aérea alejado de las líneas de alta tensión.",
-    specs: [["VLAN","VLAN 20 (192.168.20.0/24)"],["Cableado","Cat 6 UTP en tubería EMT"],["Comunicación","TCP/IP + SMB a KAVE-SRV-01"]],
-    pos: new THREE.Vector3(11.5, 6.2, 3.8), target: new THREE.Vector3(4.5, 1.0, -3.5), openDoor: false
+    desc: "Las PCs de piso KAVE-PC-05 (N-12) y KAVE-PC-06 (N-13) registran órdenes y piezas hacia KAVE-SRV-01. El cableado Cat 6 viaja por charola escalerilla y tubería EMT aérea alejado de alta tensión.",
+    specs: [["VLAN","VLAN 20 (192.168.20.0/24)"],["Cableado","Cat 6 UTP en charola + EMT"],["Comunicación","TCP/IP + SMB a KAVE-SRV-01"]],
+    pos: new THREE.Vector3(11.2, 5.8, 3.6), target: new THREE.Vector3(4.5, 1.1, -3.5), openDoor: false
   },
   {
     name: "6. Cobertura Wi-Fi (KAVE-AP-01)",
@@ -1007,7 +1270,7 @@ const tourStops = [
     name: "8. Almacén y Control de Calidad",
     cat: "Parada 8 de 8 · Logística",
     title: "Almacén, Calidad y Nodos de Reserva",
-    desc: "Incluye la estación KAVE-PC-07 (N-17), cámara KAVE-CAM-03 (N-18) y 2 nodos de reserva (N-19 y N-20) listos para crecimiento futuro sin recablear.",
+    desc: "Incluye la estación KAVE-PC-07 (N-17), cámara KAVE-CAM-03 (N-18), racks con tarimas de producto terminado y 2 nodos de reserva (N-19 y N-20) listos para crecimiento futuro sin recablear.",
     specs: [["Activos","N-17 (PC-07) y N-18 (CAM-03)"],["Reserva","N-19 y N-20 (Calidad)"],["Distancia máx.","48 m (límite norma: 90 m)"]],
     pos: new THREE.Vector3(10.5, 5.5, 11.2), target: new THREE.Vector3(3.5, 1.2, 5.2), openDoor: false
   }
@@ -1062,7 +1325,8 @@ function stepTour(dir) { goToStop(currentStop + dir); }
 function toggleAutoTour() {
   if (autoTourTimer) { stopAutoTour(); return; }
   const btn = document.getElementById('btnAutoTour');
-  btn.textContent = "⏸ Pausar";
+  document.getElementById('btnAutoText').textContent = "Pausar";
+  document.getElementById('icoAuto').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
   btn.classList.add('primary');
   stepTour(1);
   autoTourTimer = setInterval(() => stepTour(1), 6500);
@@ -1071,7 +1335,8 @@ function stopAutoTour() {
   clearInterval(autoTourTimer);
   autoTourTimer = null;
   const btn = document.getElementById('btnAutoTour');
-  btn.textContent = "▶ Auto";
+  document.getElementById('btnAutoText').textContent = "Auto";
+  document.getElementById('icoAuto').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
   btn.classList.remove('primary');
 }
 
@@ -1081,7 +1346,7 @@ function toggleRackDoor() {
 }
 function updateDoorButton() {
   const b = document.getElementById('btnDoor');
-  b.textContent = doorOpen ? "🚪 Cerrar Rack" : "🚪 Puerta Rack";
+  document.getElementById('btnDoorText').textContent = doorOpen ? "Cerrar Rack" : "Puerta Rack";
   b.classList.toggle('active', doorOpen);
 }
 
@@ -1113,7 +1378,7 @@ function goTopView() {
   showInspector({
     cat: "Vista Cenital · Plano 2D",
     title: "Distribución Arquitectónica (20 × 16 m)",
-    desc: "Vista superior en planta de las 4 zonas operativas, rutas de charola EMT y ubicación estratégica del MDF 9U.",
+    desc: "Vista superior en planta de las 4 zonas operativas, rutas de charola escalerilla EMT y ubicación estratégica del MDF 9U.",
     specs: [["Dimensiones","20.0 m × 16.0 m (320 m²)"],["Distancia máx. Cat 6","48 m (< 90 m TIA-568)"],["Zonas","Oficina · Recepción · Planta · Almacén"]]
   });
 }
@@ -1125,12 +1390,14 @@ function toggleTheme() {
   const bg = darkMode ? DARK_BG : LIGHT_BG;
   scene.background.setHex(bg);
   scene.fog.color.setHex(bg);
-  hemiLight.intensity = darkMode ? 0.45 : 0.88;
-  dirLight.intensity = darkMode ? 0.65 : 0.95;
-  rackLight.intensity = darkMode ? 1.35 : 0.75;
-  const btn = document.getElementById('btnTheme');
-  btn.textContent = darkMode ? "☀️ Claro" : "🌙 Oscuro";
-  btn.classList.toggle('active', darkMode);
+  hemiLight.intensity = darkMode ? 0.45 : 0.85;
+  dirLight.intensity = darkMode ? 0.65 : 1.0;
+  rackLight.intensity = darkMode ? 1.4 : 0.8;
+  document.getElementById('btnThemeText').textContent = darkMode ? "Claro" : "Oscuro";
+  document.getElementById('icoTheme').innerHTML = darkMode
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  document.getElementById('btnTheme').classList.toggle('active', darkMode);
 }
 
 function toggleInspector() {
@@ -1139,7 +1406,6 @@ function toggleInspector() {
   document.getElementById('btnInspector').classList.toggle('active', !ins.classList.contains('collapsed'));
 }
 
-// Atajos de teclado
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
   if (e.key === 'ArrowRight') stepTour(1);
@@ -1217,7 +1483,6 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
-  // Transición suave de cámara
   if (camAnim) {
     camAnim.t += 0.035;
     const ease = 1 - Math.pow(1 - Math.min(camAnim.t, 1), 3);
@@ -1226,18 +1491,14 @@ function animate() {
     if (camAnim.t >= 1) camAnim = null;
   }
 
-  // Animación suave de la puerta del Rack 9U y ventilador superior
   const targetAngle = doorOpen ? -Math.PI * 0.62 : 0;
   doorPivot.rotation.y += (targetAngle - doorPivot.rotation.y) * 0.1;
   fanBlades.rotation.y += dt * 7.5;
 
-  // Parpadeo sutil de LEDs en el Rack
   blinkLeds.forEach(l => {
-    const on = Math.sin(elapsed * l.speed + l.phase) > -0.25;
-    l.mesh.visible = on;
+    l.mesh.visible = Math.sin(elapsed * l.speed + l.phase) > -0.25;
   });
 
-  // Pulsos de tráfico en cables Cat 6
   if (cableGroup.visible) {
     dataPackets.forEach(p => {
       p.t = (p.t + dt * p.speed) % 1;
@@ -1245,7 +1506,6 @@ function animate() {
     });
   }
 
-  // Onda de cobertura Wi-Fi
   if (wifiGroup.visible) {
     const wave = (elapsed * 0.45) % 1;
     const s = 1 + wave * 16;
@@ -1256,7 +1516,6 @@ function animate() {
   controls.update();
   renderer.render(scene, camera);
 
-  // Actualizar posiciones de etiquetas 3D
   if (showLabels) {
     labelsData.forEach(item => {
       tempV.copy(item.pos).project(camera);
