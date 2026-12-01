@@ -6,114 +6,181 @@
 <title>Maqueta Virtual 3D | SITE-KAVE-01 — Plásticos Kave</title>
 <style>
   :root {
-    --surface: rgba(255, 255, 255, 0.92);
+    --bg: #dce3ec;
+    --surface: rgba(255, 255, 255, 0.90);
     --surface-solid: #ffffff;
-    --border: #d4d9e2;
-    --ink: #111827;
-    --muted: #526071;
+    --surface-hover: #f8fafc;
+    --border: rgba(148, 163, 184, 0.42);
+    --ink: #0f172a;
+    --muted: #475569;
     --primary: #1d4ed8;
+    --primary-hover: #1e40af;
     --primary-soft: #eff6ff;
     --tag-bg: #f1f5f9;
-    --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --tag-ink: #334155;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.13);
+    --divider: #e2e8f0;
+  }
+  body.dark-mode {
+    --bg: #0b1120;
+    --surface: rgba(15, 23, 42, 0.86);
+    --surface-solid: #0f172a;
+    --surface-hover: #1e293b;
+    --border: rgba(148, 163, 184, 0.22);
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --tag-bg: rgba(30, 41, 59, 0.9);
+    --tag-ink: #cbd5e1;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --divider: rgba(148, 163, 184, 0.18);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { overflow: hidden; background: #dce2ea; color: var(--ink); user-select: none; }
+  body { overflow: hidden; background: var(--bg); color: var(--ink); user-select: none; transition: background 0.3s; }
   #canvas-container { position: fixed; inset: 0; }
 
-  /* Header flotante sobrio */
+  /* Header flotante */
   .hud-top {
-    position: fixed; top: 16px; left: 16px; z-index: 20;
-    background: var(--surface); backdrop-filter: blur(10px);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 16px; box-shadow: var(--shadow); max-width: 380px;
+    position: fixed; top: 14px; left: 14px; z-index: 20;
+    background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; box-shadow: var(--shadow); max-width: 390px;
   }
-  .hud-top h1 { font-size: 0.98rem; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; }
-  .hud-top p { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .hud-title-row { display: flex; align-items: center; gap: 8px; }
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); flex-shrink: 0;
+  }
+  .hud-top h1 { font-size: 0.96rem; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; }
+  .hud-top p { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
   .hud-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .pill {
-    background: var(--tag-bg); color: #334155; border: 1px solid #e2e8f0;
-    font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+    background: var(--tag-bg); color: var(--tag-ink); border: 1px solid var(--border);
+    font-size: 0.69rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
   }
+
+  /* Leyenda / Filtro VLAN (izquierda debajo del header) */
+  .vlan-bar {
+    position: fixed; top: 118px; left: 14px; z-index: 20;
+    background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 5px; width: 190px;
+  }
+  .vlan-bar-title {
+    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted); margin-bottom: 2px;
+  }
+  .vlan-chip {
+    display: flex; align-items: center; gap: 7px;
+    background: transparent; border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 7px; font-size: 0.73rem; font-weight: 600; color: var(--ink);
+    cursor: pointer; transition: 0.15s; text-align: left;
+  }
+  .vlan-chip:hover { background: var(--surface-hover); border-color: var(--border); }
+  .vlan-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .vlan-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 
   /* Barra de herramientas superior derecha */
   .hud-tools {
-    position: fixed; top: 16px; right: 16px; z-index: 20;
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 440px;
+    position: fixed; top: 14px; right: 14px; z-index: 20;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 560px;
   }
   .tool-btn {
-    background: var(--surface); backdrop-filter: blur(10px);
+    background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 12px; font-size: 0.78rem; font-weight: 600; color: var(--ink);
+    padding: 7px 11px; font-size: 0.75rem; font-weight: 600; color: var(--ink);
     cursor: pointer; box-shadow: 0 2px 8px rgba(15,23,42,0.08); transition: 0.15s;
+    display: inline-flex; align-items: center; gap: 5px;
   }
-  .tool-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .tool-btn:hover { background: var(--surface-hover); border-color: #94a3b8; }
   .tool-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
   /* Panel de ficha técnica (derecha) */
   .inspector {
-    position: fixed; top: 68px; right: 16px; width: 320px; max-height: calc(100vh - 175px);
+    position: fixed; top: 62px; right: 14px; width: 325px; max-height: calc(100vh - 155px);
     overflow-y: auto; z-index: 20;
-    background: var(--surface); backdrop-filter: blur(12px);
+    background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px; box-shadow: var(--shadow); transition: 0.2s;
+    padding: 15px 16px; box-shadow: var(--shadow); transition: transform 0.25s ease, opacity 0.25s ease;
   }
+  .inspector.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+  .inspector-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .inspector .cat {
-    display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    display: inline-block; font-size: 0.67rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.6px; color: var(--primary); background: var(--primary-soft);
-    padding: 3px 8px; border-radius: 5px; margin-bottom: 6px;
+    padding: 3px 8px; border-radius: 5px;
   }
-  .inspector h2 { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
-  .inspector .desc { font-size: 0.81rem; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
-  .specs { list-style: none; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+  .ins-close {
+    background: transparent; border: none; color: var(--muted); cursor: pointer;
+    font-size: 0.85rem; padding: 2px 6px; border-radius: 5px;
+  }
+  .ins-close:hover { background: var(--tag-bg); color: var(--ink); }
+  .inspector h2 { font-size: 1.0rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); line-height: 1.3; }
+  .inspector .desc { font-size: 0.8rem; color: var(--muted); line-height: 1.48; margin-bottom: 12px; }
+  .specs { list-style: none; border-top: 1px solid var(--divider); padding-top: 8px; }
   .specs li {
     display: flex; justify-content: space-between; gap: 10px;
-    padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.78rem;
+    padding: 6px 0; border-bottom: 1px solid var(--divider); font-size: 0.77rem;
   }
+  .specs li:last-child { border-bottom: none; }
   .specs li span:first-child { color: var(--muted); }
   .specs li span:last-child { font-weight: 600; color: var(--ink); text-align: right; }
 
   /* Barra de Recorrido Guiado (abajo centro) */
   .tour-bar {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
-    background: var(--surface); backdrop-filter: blur(12px);
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
+    background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 12px;
-    padding: 8px 12px; box-shadow: var(--shadow);
-    display: flex; align-items: center; gap: 8px; max-width: 96vw;
+    padding: 7px 10px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 7px; max-width: 96vw;
   }
   .tour-btn {
-    background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--ink);
-    padding: 7px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 600;
+    background: var(--tag-bg); border: 1px solid var(--border); color: var(--ink);
+    padding: 7px 11px; border-radius: 7px; font-size: 0.78rem; font-weight: 600;
     cursor: pointer; transition: 0.15s; white-space: nowrap;
   }
-  .tour-btn:hover { background: #e2e8f0; }
+  .tour-btn:hover { background: var(--surface-hover); border-color: #94a3b8; }
   .tour-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .tour-btn.primary:hover { background: #1e40af; }
+  .tour-btn.primary:hover { background: var(--primary-hover); }
   .tour-select {
-    border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 10px;
-    font-size: 0.8rem; font-weight: 600; color: var(--ink); background: #fff;
-    cursor: pointer; min-width: 220px;
+    border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
+    font-size: 0.78rem; font-weight: 600; color: var(--ink); background: var(--surface-solid);
+    cursor: pointer; min-width: 215px; max-width: 42vw;
   }
+
   .hint {
-    position: fixed; bottom: 18px; left: 16px; z-index: 15;
-    background: rgba(255,255,255,0.82); border: 1px solid var(--border);
-    padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; color: var(--muted);
-  }
-  @media (max-width: 900px) {
-    .hint { display: none; }
-    .inspector { width: 270px; }
+    position: fixed; bottom: 16px; left: 14px; z-index: 15;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 8px; font-size: 0.7rem; color: var(--muted);
+    backdrop-filter: blur(8px);
   }
 
   /* Etiquetas 3D flotantes */
   #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
   .pin-label {
     position: absolute; transform: translate(-50%, -100%);
-    background: rgba(17, 24, 39, 0.86); color: #f8fafc;
-    font-size: 0.7rem; font-weight: 600; padding: 3px 7px; border-radius: 5px;
+    background: rgba(15, 23, 42, 0.86); color: #f8fafc;
+    font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
     white-space: nowrap; pointer-events: auto; cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    transition: transform 0.15s, background 0.15s;
+    border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 3px 8px rgba(0,0,0,0.24);
+    transition: transform 0.15s, background 0.15s, opacity 0.2s;
   }
-  .pin-label:hover { background: var(--primary); transform: translate(-50%, -115%) scale(1.04); }
+  .pin-label:hover { background: var(--primary); transform: translate(-50%, -118%) scale(1.06); z-index: 12; }
+  .pin-label.dimmed { opacity: 0.22; }
+
+  @media (max-width: 1024px) {
+    .hint { display: none; }
+    .vlan-bar { display: none; }
+    .inspector { width: 280px; }
+  }
+  @media (max-width: 680px) {
+    .hud-top { max-width: calc(100vw - 28px); padding: 9px 12px; }
+    .hud-tools { top: auto; bottom: 68px; right: 10px; left: 10px; justify-content: center; max-width: none; }
+    .inspector { top: 108px; right: 10px; width: calc(100vw - 20px); max-height: 40vh; }
+  }
 </style>
 </head>
 <body>
@@ -122,7 +189,10 @@
 <div id="labels-layer"></div>
 
 <div class="hud-top">
-  <h1>SITE-KAVE-01 · Maqueta Arquitectónica 3D</h1>
+  <div class="hud-title-row">
+    <span class="status-dot" title="Red operativa"></span>
+    <h1>SITE-KAVE-01 · Maqueta 3D Interactiva</h1>
+  </div>
   <p>Plásticos Kave, S.A. de C.V. · Nave Industrial 320 m² (20 × 16 m)</p>
   <div class="hud-meta">
     <span class="pill">1 MDF 9U · 0 IDFs</span>
@@ -132,26 +202,56 @@
   </div>
 </div>
 
+<div class="vlan-bar" id="vlanBar">
+  <div class="vlan-bar-title">Filtro de Red / VLAN</div>
+  <button class="vlan-chip active" data-vlan="all" onclick="filterVlan('all')">
+    <span class="vlan-swatch" style="background:linear-gradient(135deg,#2563eb,#0f766e,#d97706)"></span> Todas las redes
+  </button>
+  <button class="vlan-chip" data-vlan="10" onclick="filterVlan('10')">
+    <span class="vlan-swatch" style="background:#2563eb"></span> VLAN 10 · Admin
+  </button>
+  <button class="vlan-chip" data-vlan="20" onclick="filterVlan('20')">
+    <span class="vlan-swatch" style="background:#0f766e"></span> VLAN 20 · Producción
+  </button>
+  <button class="vlan-chip" data-vlan="30" onclick="filterVlan('30')">
+    <span class="vlan-swatch" style="background:#10b981"></span> VLAN 30 · Voz (QoS)
+  </button>
+  <button class="vlan-chip" data-vlan="40" onclick="filterVlan('40')">
+    <span class="vlan-swatch" style="background:#d97706"></span> VLAN 40 · CCTV
+  </button>
+  <button class="vlan-chip" data-vlan="wifi" onclick="filterVlan('wifi')">
+    <span class="vlan-swatch" style="background:#6366f1"></span> Wi-Fi · V10 / V50
+  </button>
+</div>
+
 <div class="hud-tools">
-  <button class="tool-btn" id="btnDoor" onclick="toggleRackDoor()">Abrir Puerta Rack</button>
-  <button class="tool-btn active" id="btnCables" onclick="toggleCables()">Cableado Cat 6</button>
-  <button class="tool-btn active" id="btnLabels" onclick="toggleLabels()">Etiquetas</button>
-  <button class="tool-btn" onclick="goToStop(0)">Vista General</button>
+  <button class="tool-btn" id="btnDoor" onclick="toggleRackDoor()" title="Tecla D">🚪 Puerta Rack</button>
+  <button class="tool-btn active" id="btnCables" onclick="toggleCables()" title="Tecla C">🔌 Cat 6 + Flujo</button>
+  <button class="tool-btn" id="btnWifi" onclick="toggleWifi()" title="Cobertura Wi-Fi">📡 Wi-Fi</button>
+  <button class="tool-btn" id="btnCctv" onclick="toggleCctv()" title="Ángulos de cámaras">📹 CCTV</button>
+  <button class="tool-btn active" id="btnLabels" onclick="toggleLabels()" title="Tecla L">🏷️ Etiquetas</button>
+  <button class="tool-btn" id="btnTop" onclick="goTopView()" title="Vista cenital de plano">🗺️ Plano 2D</button>
+  <button class="tool-btn" id="btnTheme" onclick="toggleTheme()" title="Cambiar modo oscuro/claro">🌙 Oscuro</button>
+  <button class="tool-btn active" id="btnInspector" onclick="toggleInspector()" title="Mostrar/ocultar ficha">ℹ️ Ficha</button>
 </div>
 
 <aside class="inspector" id="inspector">
-  <span class="cat" id="insCat">Vista General</span>
+  <div class="inspector-head">
+    <span class="cat" id="insCat">Vista General</span>
+    <button class="ins-close" onclick="toggleInspector()" title="Ocultar ficha">✕</button>
+  </div>
   <h2 id="insTitle">Planta Plásticos Kave (320 m²)</h2>
   <p class="desc" id="insDesc">Nave industrial de un solo nivel con topología Estrella Simple concentrada en un gabinete mural MDF de 9U. Usa el recorrido inferior o haz clic directo en cualquier equipo 3D.</p>
   <ul class="specs" id="insSpecs"></ul>
 </aside>
 
-<div class="hint">Arrastrar: Rotar · Rueda: Zoom · Clic derecho: Mover · Clic en equipo: Inspeccionar</div>
+<div class="hint">Arrastrar: Rotar · Rueda: Zoom · Clic: Inspeccionar · ←/→: Recorrido · Espacio: Auto-Tour</div>
 
 <div class="tour-bar">
-  <button class="tour-btn" onclick="stepTour(-1)">◀ Anterior</button>
+  <button class="tour-btn" onclick="stepTour(-1)" title="Parada anterior (←)">◀</button>
   <select class="tour-select" id="tourSelect" onchange="goToStop(Number(this.value))"></select>
-  <button class="tour-btn primary" onclick="stepTour(1)">Siguiente ▶</button>
+  <button class="tour-btn primary" onclick="stepTour(1)" title="Siguiente parada (→)">Siguiente ▶</button>
+  <button class="tour-btn" id="btnAutoTour" onclick="toggleAutoTour()" title="Recorrido automático (Espacio)">▶ Auto</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -161,10 +261,12 @@
 // ================= ESCENA, CÁMARA Y RENDER =================
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdce3ec);
-scene.fog = new THREE.Fog(0xdce3ec, 32, 65);
+const LIGHT_BG = 0xdce3ec;
+const DARK_BG = 0x0b1120;
+scene.background = new THREE.Color(LIGHT_BG);
+scene.fog = new THREE.Fog(LIGHT_BG, 34, 72);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 140);
 camera.position.set(16, 15, 19);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -174,19 +276,26 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.06;
 container.appendChild(renderer.domElement);
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.maxPolarAngle = Math.PI / 2 - 0.03;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
 controls.minDistance = 0.8;
-controls.maxDistance = 42;
+controls.maxDistance = 46;
 controls.target.set(0, 1.2, 0);
 
-// ================= ILUMINACIÓN ARCHITECTURAL =================
-const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.85);
+// Cancelar animación de cámara si el usuario interactúa manualmente
+let camAnim = null;
+controls.addEventListener('start', () => {
+  camAnim = null;
+  if (autoTourTimer) stopAutoTour();
+});
+
+// ================= ILUMINACIÓN ARQUITECTÓNICA =================
+const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.88);
 hemiLight.position.set(0, 20, 0);
 scene.add(hemiLight);
 
@@ -208,12 +317,12 @@ const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.35);
 fillLight.position.set(-14, 10, -10);
 scene.add(fillLight);
 
-// Luz interior suave sobre el Rack MDF
-const rackLight = new THREE.PointLight(0xffffff, 0.65, 5);
-rackLight.position.set(-8.3, 2.7, -6.7);
+// Luz interior sobre el Rack MDF
+const rackLight = new THREE.PointLight(0xffffff, 0.75, 5.5);
+rackLight.position.set(-8.2, 2.75, -6.6);
 scene.add(rackLight);
 
-// ================= TEXTURAS PROCEDURALES SOBRIAS =================
+// ================= TEXTURAS PROCEDURALES =================
 function makeFloorTexture() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
@@ -229,6 +338,47 @@ function makeFloorTexture() {
   return tex;
 }
 
+function makeZoneFloorLabel(text, subtext, accentColor) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 128);
+  ctx.fillStyle = accentColor;
+  ctx.globalAlpha = 0.22;
+  ctx.fillRect(16, 18, 480, 92);
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(16, 18, 480, 92);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, 256, 62);
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 22px sans-serif';
+  ctx.fillText(subtext, 256, 94);
+  const tex = new THREE.CanvasTexture(c);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.2, 1.05),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
+}
+
+function makeScreenTexture(label, accent = '#3b82f6') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 256, 160);
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, 256, 22);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px monospace'; ctx.fillText(label, 8, 15);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(12, 34, 145, 56); ctx.fillRect(168, 34, 76, 112);
+  ctx.fillRect(12, 100, 145, 46);
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(20, 48, 95, 7);
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(20, 64, 120, 7);
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(20, 114, 105, 6); ctx.fillRect(20, 128, 70, 6);
+  return new THREE.CanvasTexture(c);
+}
+
 function makePanelTexture(type) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const ctx = c.getContext('2d');
@@ -242,12 +392,11 @@ function makePanelTexture(type) {
       const x = 18 + i * 18 + groupOffset;
       ctx.fillStyle = '#0f1318';
       ctx.fillRect(x, 30, 13, 26);
-      // Etiqueta de color VLAN sobria
       let col = '#64748b';
-      if (i < 8) col = '#2563eb';      // VLAN 10 Admin
-      else if (i === 8 || i === 10) col = '#0d9488'; // VLAN 30 Voz
-      else if (i === 9 || i === 14 || i === 17) col = '#d97706'; // VLAN 40 CCTV
-      else if (i < 20) col = '#475569'; // VLAN 20 Prod
+      if (i < 8) col = '#2563eb';
+      else if (i === 8 || i === 10) col = '#10b981';
+      else if (i === 9 || i === 14 || i === 17) col = '#d97706';
+      else if (i < 20) col = '#0f766e';
       ctx.fillStyle = col;
       ctx.fillRect(x, 62, 13, 8);
       if (type === 'switch' && i < 16) {
@@ -265,7 +414,6 @@ function makePanelTexture(type) {
       ctx.fillStyle = i < 2 ? '#d97706' : '#22c55e'; ctx.fillRect(288 + i * 34, 22, 7, 7);
     }
   } else if (type === 'dell') {
-    // Rejilla frontal Dell PowerEdge
     ctx.fillStyle = '#333a45';
     for (let x = 20; x < 340; x += 12) {
       for (let y = 18; y < 78; y += 12) ctx.fillRect(x, y, 7, 7);
@@ -284,12 +432,12 @@ function makePanelTexture(type) {
   return new THREE.CanvasTexture(c);
 }
 
-// ================= MATERIALES SOBRIOS =================
+// ================= MATERIALES =================
 const matFloor = new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.78, metalness: 0.05 });
 const matOfficeFloor = new THREE.MeshStandardMaterial({ color: 0xe2e6ec, roughness: 0.65, metalness: 0.05 });
 const matWall = new THREE.MeshStandardMaterial({ color: 0xf1f3f6, roughness: 0.88, metalness: 0.02 });
 const matWallExt = new THREE.MeshStandardMaterial({ color: 0xdbe1e8, roughness: 0.9 });
-const matGlass = new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.1 });
+const matGlass = new THREE.MeshStandardMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.15 });
 const matSteel = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.65 });
 const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1e242b, roughness: 0.5, metalness: 0.55 });
 const matWood = new THREE.MeshStandardMaterial({ color: 0xbba286, roughness: 0.7, metalness: 0.05 });
@@ -297,24 +445,33 @@ const matMachine = new THREE.MeshStandardMaterial({ color: 0x3b5978, roughness: 
 const matRed = new THREE.MeshStandardMaterial({ color: 0xa62626, roughness: 0.38, metalness: 0.2 });
 const matBox = new THREE.MeshStandardMaterial({ color: 0xc2a887, roughness: 0.85 });
 const matSafety = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.7 });
+const matChair = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
 
 // ================= REGISTRO DE OBJETOS INTERACTIVOS =================
 const interactables = [];
 const labelsData = [];
 
 function registerInteractive(mesh, info, labelPos) {
+  // Clonar material para poder resaltar individualmente en hover/selección
+  if (Array.isArray(mesh.material)) {
+    mesh.material = mesh.material.map(m => m.clone());
+  } else if (mesh.material) {
+    mesh.material = mesh.material.clone();
+  }
   mesh.userData.info = info;
   interactables.push(mesh);
   if (labelPos) {
     const el = document.createElement('div');
     el.className = 'pin-label';
     el.textContent = info.short || info.title;
+    el.dataset.vlan = info.vlan || 'all';
     el.onclick = () => {
+      selectMesh(mesh);
       showInspector(info);
       if (info.camPos && info.camTarget) moveCamera(info.camPos, info.camTarget);
     };
     document.getElementById('labels-layer').appendChild(el);
-    labelsData.push({ el, pos: labelPos });
+    labelsData.push({ el, pos: labelPos, vlan: info.vlan || 'all' });
   }
 }
 
@@ -328,11 +485,19 @@ function addBox(w, h, d, mat, x, y, z, shadow = true) {
 }
 
 // ================= ESTRUCTURA DE LA NAVE (20m x 16m = 320 m²) =================
-// Suelo base planta
 const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 16), matFloor);
 floor.position.set(0, -0.1, 0);
 floor.receiveShadow = true;
 scene.add(floor);
+
+// Zócalo / base arquitectónica sutil
+const plinth = new THREE.Mesh(
+  new THREE.BoxGeometry(21.2, 0.14, 17.2),
+  new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 })
+);
+plinth.position.set(0, -0.27, 0);
+plinth.receiveShadow = true;
+scene.add(plinth);
 
 // Piso diferenciado Oficina y Recepción
 addBox(8, 0.02, 16, matOfficeFloor, -6, 0.01, 0, false);
@@ -341,13 +506,23 @@ addBox(8, 0.02, 16, matOfficeFloor, -6, 0.01, 0, false);
 addBox(0.12, 0.015, 15.2, matSafety, -1.5, 0.012, 0, false);
 addBox(11.2, 0.015, 0.12, matSafety, 4.1, 0.012, 2.0, false);
 
-// Muros perimetrales (corte arquitectónico: norte y oeste altos, sur y este bajos para visibilidad)
+// Etiquetas arquitectónicas en el suelo
+const lblOficina = makeZoneFloorLabel("OFICINA ADMIN", "VLAN 10 · MDF 9U", "#2563eb");
+lblOficina.position.set(-6.0, 0.025, -0.85); scene.add(lblOficina);
+const lblRecep = makeZoneFloorLabel("RECEPCIÓN", "VLAN 30 · ACCESO", "#10b981");
+lblRecep.position.set(-6.0, 0.025, 6.2); scene.add(lblRecep);
+const lblProd = makeZoneFloorLabel("PLANTA PRODUCCIÓN", "VLAN 20 · 4 INYECTORAS", "#0f766e");
+lblProd.position.set(4.5, 0.025, 1.0); scene.add(lblProd);
+const lblAlm = makeZoneFloorLabel("ALMACÉN Y CALIDAD", "N-17 · RESERVA N-19/20", "#d97706");
+lblAlm.position.set(4.5, 0.025, 3.3); scene.add(lblAlm);
+
+// Muros perimetrales (corte arquitectónico)
 addBox(20.2, 4.2, 0.22, matWall, 0, 2.1, -8.1);     // Muro Norte
 addBox(0.22, 4.2, 16.2, matWall, -10.1, 2.1, 0);   // Muro Oeste
 addBox(0.22, 1.0, 16.2, matWallExt, 10.1, 0.5, 0); // Muro Este (corte)
 addBox(20.2, 0.7, 0.22, matWallExt, 0, 0.35, 8.1); // Muro Sur (corte)
 
-// División Oficina Administrativa / Recepción (muro medio)
+// División Oficina Administrativa / Recepción
 addBox(7.8, 3.0, 0.16, matWall, -6.1, 1.5, 0);
 // División Cancelería de Vidrio Oficina -> Planta
 addBox(0.12, 1.0, 7.8, matWall, -2.0, 0.5, -4.0);
@@ -357,13 +532,11 @@ scene.add(glassWall);
 addBox(0.14, 0.12, 7.8, matSteel, -2.0, 3.05, -4.0);
 
 // ================= GABINETE MURAL MDF 9U (KAVE-MDF-01) =================
-// Ubicado en pared Norte de Oficina Administrativa a 1.80 m de altura
 const rackGroup = new THREE.Group();
 rackGroup.position.set(-8.2, 2.15, -7.62);
 scene.add(rackGroup);
 
 const rackW = 0.78, rackH = 1.05, rackD = 0.62;
-// Carcasa metálica (atrás, arriba, abajo, laterales)
 const rBack = new THREE.Mesh(new THREE.BoxGeometry(rackW, rackH, 0.04), matDarkMetal);
 rBack.position.set(0, 0, -rackD/2); rBack.castShadow = true; rackGroup.add(rBack);
 const rTop = new THREE.Mesh(new THREE.BoxGeometry(rackW, 0.04, rackD), matDarkMetal);
@@ -375,10 +548,18 @@ rLeft.position.set(-rackW/2, 0, 0); rackGroup.add(rLeft);
 const rRight = new THREE.Mesh(new THREE.BoxGeometry(0.04, rackH, rackD), matDarkMetal);
 rRight.position.set(rackW/2, 0, 0); rackGroup.add(rRight);
 
-// Ventilador superior del gabinete
-const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 20), matSteel);
-fan.position.set(0, rackH/2 + 0.03, 0);
-rackGroup.add(fan);
+// Ventilador superior giratorio del gabinete
+const fanHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 20), matSteel);
+fanHousing.position.set(0, rackH/2 + 0.03, 0);
+rackGroup.add(fanHousing);
+const fanBlades = new THREE.Group();
+fanBlades.position.set(0, rackH/2 + 0.055, 0);
+for (let b = 0; b < 4; b++) {
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.01, 0.035), matDarkMetal);
+  blade.rotation.y = (b * Math.PI) / 4;
+  fanBlades.add(blade);
+}
+rackGroup.add(fanBlades);
 
 // Puerta de vidrio con bisagra izquierda
 const doorPivot = new THREE.Group();
@@ -391,40 +572,52 @@ const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.04), matSt
 doorHandle.position.set(rackW - 0.09, 0, 0.02);
 doorPivot.add(doorHandle);
 
+// LEDs parpadeantes del rack
+const blinkLeds = [];
+function addRackLed(y, x, color) {
+  const led = new THREE.Mesh(
+    new THREE.SphereGeometry(0.012, 8, 8),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  led.position.set(x, y, rackD/2 - 0.04);
+  rackGroup.add(led);
+  blinkLeds.push({ mesh: led, phase: Math.random() * Math.PI * 2, speed: 2 + Math.random() * 5 });
+}
+
 // 9 Unidades de Rack (U1 abajo -> U9 arriba)
 const rackUnits = [
-  { u:"U1", tex:'ups', name:"UPS Respaldo Eléctrico (UPS-KAVE-01)", cat:"Rack 9U · Unidad U1",
+  { u:"U1", tex:'ups', vlan:'all', name:"UPS Respaldo Eléctrico (UPS-KAVE-01)", cat:"Rack 9U · Unidad U1",
     desc:"Respaldo eléctrico ante variaciones de voltaje de las inyectoras. Apagado ordenado del servidor vía USB.",
     specs:[["Modelo","APC Back-UPS Pro BR1000MS"],["Capacidad","1000 VA / 600 W (~20 min)"],["Costo","$3,700 MXN"]] },
-  { u:"U2", tex:null, name:"Espacio Libre (1U Disponible)", cat:"Rack 9U · Unidad U2",
+  { u:"U2", tex:null, vlan:'all', name:"Espacio Libre (1U Disponible)", cat:"Rack 9U · Unidad U2",
     desc:"Unidad reservada para crecimiento futuro o mejora de flujo de aire interno (temperatura pico actual: 34 °C).",
     specs:[["Estado","Disponible (Libre)"],["Ocupación Rack","8U ocupadas / 1U libre"]] },
-  { u:"U3", tex:'dell', name:"Servidor On-Site (KAVE-SRV-01)", cat:"Rack 9U · Unidad U3",
+  { u:"U3", tex:'dell', vlan:'10', name:"Servidor On-Site (KAVE-SRV-01)", cat:"Rack 9U · Unidad U3",
     desc:"Controlador de dominio Active Directory (kave.local), DNS interno, DHCP, servidor de archivos con cuotas FSRM e impresión.",
     specs:[["Modelo","Dell PowerEdge T150 (Xeon, 16GB)"],["Sistema","Windows Server 2022 Standard"],["IP / VLAN","192.168.10.2 (VLAN 10)"],["Almacenamiento","2x 2 TB RAID 1"],["Costo","$38,000 MXN"]] },
-  { u:"U4", tex:'nas', name:"NAS Respaldo y CCTV (KAVE-NAS-01)", cat:"Rack 9U · Unidad U4",
+  { u:"U4", tex:'nas', vlan:'10', name:"NAS Respaldo y CCTV (KAVE-NAS-01)", cat:"Rack 9U · Unidad U4",
     desc:"Recibe respaldos diarios incrementales del servidor (Hyper Backup) y graba las 3 cámaras IP con retención de 14 días.",
     specs:[["Modelo","Synology DS223j (2x 4 TB RAID 1)"],["IP / VLAN","192.168.10.3 (VLAN 10)"],["Software","Hyper Backup + Surveillance Station"],["Costo","$12,000 MXN"]] },
-  { u:"U5", tex:'router', name:"ONT Fibra Óptica + Módem LTE", cat:"Rack 9U · Unidad U5",
+  { u:"U5", tex:'router', vlan:'all', name:"ONT Fibra Óptica + Módem LTE", cat:"Rack 9U · Unidad U5",
     desc:"Enlace principal de fibra óptica Totalplay Negocios con respaldo automático celular LTE para continuidad operativa.",
     specs:[["Principal","Totalplay 200/50 Mbps ($749/mes)"],["Respaldo","Módem LTE ~30 Mbps ($250/mes)"],["Acceso Remoto","DDNS + 2 VPNs"]] },
-  { u:"U6", tex:'router', name:"Router / Firewall UTM (FW-KAVE-01)", cat:"Rack 9U · Unidad U6",
+  { u:"U6", tex:'router', vlan:'all', name:"Router / Firewall UTM (FW-KAVE-01)", cat:"Rack 9U · Unidad U6",
     desc:"Gestiona enrutamiento Inter-VLAN, NAT, failover automático Fibra/LTE, bloqueo de Internet a CCTV y 2 VPNs.",
     specs:[["Modelo","TP-Link Omada ER605 v2"],["IP Gestión","192.168.1.1 (VLAN 1)"],["VPNs","OpenVPN (TI) y L2TP/IPsec (Contador)"],["Costo","$1,500 MXN ($0 licencias)"]] },
-  { u:"U7", tex:'switch', name:"Switch Administrable PoE+ (SW-KAVE-01)", cat:"Rack 9U · Unidad U7",
+  { u:"U7", tex:'switch', vlan:'all', name:"Switch Administrable PoE+ (SW-KAVE-01)", cat:"Rack 9U · Unidad U7",
     desc:"Corazón de la topología Estrella Simple. Conecta los 20 nodos Cat 6 y alimenta por PoE+ al AP, 3 cámaras y 2 teléfonos.",
     specs:[["Modelo","TP-Link Omada TL-SG2428P (L2+)"],["Puertos","24 GbE PoE+ (250W) + 4 SFP"],["Consumo PoE","47 W de 250 W (18.8%)"],["IP Gestión","192.168.1.2 (VLAN 1)"],["Costo","$7,900 MXN"]] },
-  { u:"U8", tex:'patch', name:"Patch Panel 24 Puertos (PP-KAVE-01)", cat:"Rack 9U · Unidad U8",
+  { u:"U8", tex:'patch', vlan:'all', name:"Patch Panel 24 Puertos (PP-KAVE-01)", cat:"Rack 9U · Unidad U8",
     desc:"Terminación de todo el cableado estructurado Cat 6 con etiquetado 1:1 exacto contra las placas de pared (P01–P24).",
     specs:[["Modelo","Panduit DP24688TGY Cat 6"],["Puertos","16 activos · 4 reserva · 4 libres"],["Costo","$3,900 MXN"]] },
-  { u:"U9", tex:null, name:"Organizador Horizontal de Cableado", cat:"Rack 9U · Unidad U9",
+  { u:"U9", tex:null, vlan:'all', name:"Organizador Horizontal de Cableado", cat:"Rack 9U · Unidad U9",
     desc:"Ordena los patch cords Cat 6 (0.5 m y 1 m) entre el Patch Panel y el Switch usando código de colores por VLAN.",
     specs:[["Tipo","Pasivo 1U"],["Función","Gestión física y estética"]] }
 ];
 
 rackUnits.forEach((ru, i) => {
   const y = -0.42 + i * 0.105;
-  if (ru.u === "U2") return; // Espacio libre visible
+  if (ru.u === "U2") return;
   const mats = [
     matDarkMetal, matDarkMetal, matDarkMetal, matDarkMetal,
     ru.tex ? new THREE.MeshStandardMaterial({ map: makePanelTexture(ru.tex), roughness: 0.4, metalness: 0.3 }) : matSteel,
@@ -433,19 +626,23 @@ rackUnits.forEach((ru, i) => {
   const uMesh = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.1, 0.088, rackD - 0.14), mats);
   uMesh.position.set(0, y, 0.02);
   rackGroup.add(uMesh);
+  if (ru.u === "U7" || ru.u === "U6" || ru.u === "U3") {
+    addRackLed(y + 0.01, -0.26, 0x22c55e);
+    addRackLed(y + 0.01, -0.22, ru.u === "U6" ? 0xf59e0b : 0x38bdf8);
+  }
   registerInteractive(uMesh, {
-    title: ru.name, cat: ru.cat, desc: ru.desc, specs: ru.specs,
-    camPos: new THREE.Vector3(-8.2, 2.2, -5.6), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
+    title: ru.name, cat: ru.cat, desc: ru.desc, specs: ru.specs, vlan: ru.vlan,
+    camPos: new THREE.Vector3(-8.2, 2.2, -5.5), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
   });
 });
 
 // Etiqueta general del Rack
 registerInteractive(rTop, {
-  short: "MDF 9U (KAVE-MDF-01)", title: "Gabinete Mural KAVE-MDF-01 (9U)", cat: "SITE / MDF Principal",
-  desc: "Gabinete mural de 9U y 60 cm de profundidad con cerradura con llave y barra de tierra física (< 5 Ω). Haz clic en 'Abrir Puerta Rack' y selecciona cada unidad U1–U9.",
+  short: "MDF 9U (KAVE-MDF-01)", title: "Gabinete Mural KAVE-MDF-01 (9U)", cat: "SITE / MDF Principal", vlan: "all",
+  desc: "Gabinete mural de 9U y 60 cm de profundidad con cerradura con llave y barra de tierra física (< 5 Ω). Haz clic en 'Puerta Rack' y selecciona cada unidad U1–U9.",
   specs: [["Ubicación","Oficina Administrativa (1.80 m)"],["Ocupación","8U en uso · 1U libre"],["Temperatura pico","34 °C (Mejora: 2º ventilador)"],["Seguridad","Puerta con llave + Extintor CO₂ a 4 m"]],
-  camPos: new THREE.Vector3(-8.2, 2.25, -5.5), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
-}, new THREE.Vector3(-8.2, 2.85, -7.6));
+  camPos: new THREE.Vector3(-8.2, 2.25, -5.45), camTarget: new THREE.Vector3(-8.2, 2.15, -7.6)
+}, new THREE.Vector3(-8.2, 2.95, -7.6));
 
 // ================= EXTINTOR CO₂ (a 4 metros del Rack) =================
 const extGroup = new THREE.Group();
@@ -456,53 +653,92 @@ const extHorn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 12), matDarkMe
 extHorn.position.set(0.11, 0.25, 0.04); extHorn.rotation.z = -0.4; extGroup.add(extHorn);
 scene.add(extGroup);
 registerInteractive(extBody, {
-  short: "Extintor CO₂ (4 m)", title: "Extintor de CO₂ (Seguridad Física)", cat: "Seguridad del SITE",
+  short: "Extintor CO₂ (4 m)", title: "Extintor de CO₂ (Seguridad Física)", cat: "Seguridad del SITE", vlan: "all",
   desc: "Extintor de dióxido de carbono (apto para incendios eléctricos sin dejar residuo conductivo), ubicado a 4 metros exactos del gabinete MDF.",
   specs: [["Agente","CO₂ (Fuegos clase B y C)"],["Distancia al MDF","4.0 metros"],["Estado","Vigente y señalizado"]],
   camPos: new THREE.Vector3(-4.2, 1.7, -5.2), camTarget: new THREE.Vector3(-4.2, 1.1, -7.8)
 }, new THREE.Vector3(-4.2, 1.65, -7.8));
 
-// ================= OFICINA ADMINISTRATIVA (4 PCs, Impresora, Teléfono) =================
-function buildDesk(x, z, rotY, pcName, nodeId, portId, role) {
+// ================= ESCRITORIOS, SILLAS Y ESTACIONES DE TRABAJO =================
+function buildDesk(x, z, rotY, pcName, nodeId, portId, role, vlan = "10") {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
   const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.75), matWood);
   top.position.y = 0.75; top.castShadow = true; top.receiveShadow = true; g.add(top);
   const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.75, 0.68), matSteel); leg1.position.set(-0.68, 0.375, 0); g.add(leg1);
   const leg2 = leg1.clone(); leg2.position.x = 0.68; g.add(leg2);
-  const mon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.04), matDarkMetal);
+
+  // Silla ergonómica simple
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.44), matChair);
+  seat.position.set(0, 0.46, 0.52); seat.castShadow = true; g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.46, 0.06), matChair);
+  back.position.set(0, 0.72, 0.72); back.castShadow = true; g.add(back);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 8), matSteel);
+  stem.position.set(0, 0.22, 0.52); g.add(stem);
+
+  // Monitor con pantalla iluminada
+  const accent = vlan === "10" ? "#2563eb" : "#0f766e";
+  const screenTex = makeScreenTexture(`${pcName} · V${vlan}`, accent);
+  const monMats = [
+    matDarkMetal, matDarkMetal, matDarkMetal, matDarkMetal,
+    new THREE.MeshStandardMaterial({ map: screenTex, emissive: new THREE.Color(accent), emissiveIntensity: 0.16, roughness: 0.25 }),
+    matDarkMetal
+  ];
+  const mon = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.04), monMats);
   mon.position.set(0, 1.02, -0.15); mon.castShadow = true; g.add(mon);
   const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.08), matSteel);
   stand.position.set(0, 0.82, -0.15); g.add(stand);
+
   scene.add(g);
+
+  const isProd = vlan === "20";
   registerInteractive(mon, {
-    short: `${pcName} (${nodeId})`, title: `${pcName} — ${role}`, cat: "Oficina · VLAN 10 Admin",
-    desc: `Estación de trabajo administrativa conectada por Cat 6 UTP al puerto ${portId} del Patch Panel.`,
-    specs: [["Nodo / Puerto",`${nodeId} ⇄ ${portId}`],["VLAN","VLAN 10 (Admin)"],["IP","DHCP 192.168.10.100–150"],["Dominio","kave.local (Active Directory)"]]
+    short: `${pcName} (${nodeId})`,
+    title: `${pcName} — ${role}`,
+    cat: isProd ? "Planta / Almacén · VLAN 20 Producción" : "Oficina · VLAN 10 Admin",
+    vlan,
+    desc: isProd
+      ? `Estación de piso conectada por Cat 6 UTP en tubería EMT al puerto ${portId} del Patch Panel. Registra producción/calidad hacia KAVE-SRV-01.`
+      : `Estación de trabajo administrativa conectada por Cat 6 UTP al puerto ${portId} del Patch Panel.`,
+    specs: [
+      ["Nodo / Puerto", `${nodeId} ⇄ ${portId}`],
+      ["VLAN", isProd ? "VLAN 20 (Producción)" : "VLAN 10 (Admin)"],
+      ["Subred / IP", isProd ? "DHCP 192.168.20.100–150" : "DHCP 192.168.10.100–150"],
+      ["Dominio", "kave.local (Active Directory)"]
+    ]
   });
 }
 
-buildDesk(-8.0, -5.2, 0, "KAVE-PC-01", "N-04", "P04", "Dirección");
-buildDesk(-5.2, -5.2, 0, "KAVE-PC-02", "N-05", "P05", "Administración");
-buildDesk(-8.0, -2.5, Math.PI, "KAVE-PC-03", "N-06", "P06", "Ventas");
-buildDesk(-5.2, -2.5, Math.PI, "KAVE-PC-04", "N-07", "P07", "Jefe de Producción");
+// Oficina Administrativa (VLAN 10)
+buildDesk(-8.0, -5.2, 0, "KAVE-PC-01", "N-04", "P04", "Dirección", "10");
+buildDesk(-5.2, -5.2, 0, "KAVE-PC-02", "N-05", "P05", "Administración", "10");
+buildDesk(-8.0, -2.5, Math.PI, "KAVE-PC-03", "N-06", "P06", "Ventas", "10");
+buildDesk(-5.2, -2.5, Math.PI, "KAVE-PC-04", "N-07", "P07", "Jefe de Producción", "10");
+
+// Teléfono IP Oficina (KAVE-TEL-01 · N-09)
+const tel1 = addBox(0.22, 0.12, 0.18, matDarkMetal, -7.45, 0.84, -5.15);
+registerInteractive(tel1, {
+  short: "Oficina · TEL-01", title: "Teléfono IP KAVE-TEL-01 (Ext. 100)", cat: "Oficina · VLAN 30 Voz (QoS)", vlan: "30",
+  desc: "Teléfono VoIP de Dirección alimentado por PoE desde SW-KAVE-01 con prioridad QoS en VLAN 30.",
+  specs: [["Modelo","Grandstream GXP1625 (PoE)"],["Nodo / Puerto","N-09 ⇄ P09"],["IP / VLAN","192.168.30.20 (VLAN 30)"]]
+}, new THREE.Vector3(-7.45, 1.35, -5.15));
 
 // Multifuncional Epson L6270 (N-08)
 const mfp = addBox(0.55, 0.52, 0.48, matWall, -3.2, 0.65, -6.5);
 addBox(0.65, 0.42, 0.55, matSteel, -3.2, 0.21, -6.5);
 registerInteractive(mfp, {
-  short: "MFP-01 (N-08)", title: "Multifuncional KAVE-MFP-01", cat: "Oficina · VLAN 10 Admin",
+  short: "MFP-01 (N-08)", title: "Multifuncional KAVE-MFP-01", cat: "Oficina · VLAN 10 Admin", vlan: "10",
   desc: "Impresora multifuncional compartida por red mediante el servidor KAVE-SRV-01.",
   specs: [["Modelo","Epson EcoTank L6270"],["Nodo / Puerto","N-08 ⇄ P08"],["IP Fija","192.168.10.5 (VLAN 10)"]]
-}, new THREE.Vector3(-3.2, 1.1, -6.5));
+}, new THREE.Vector3(-3.2, 1.15, -6.5));
 
 // ================= RECEPCIÓN Y ACCESO (Tel IP + Cámara 1) =================
 addBox(2.4, 1.05, 0.7, matWood, -6.2, 0.525, 3.2);
 const tel2 = addBox(0.24, 0.14, 0.2, matDarkMetal, -6.2, 1.12, 3.2);
 registerInteractive(tel2, {
-  short: "Recepción · TEL-02", title: "Teléfono IP KAVE-TEL-02 (Ext. 101)", cat: "Recepción · VLAN 30 Voz (QoS)",
+  short: "Recepción · TEL-02", title: "Teléfono IP KAVE-TEL-02 (Ext. 101)", cat: "Recepción · VLAN 30 Voz (QoS)", vlan: "30",
   desc: "Teléfono VoIP alimentado por PoE desde SW-KAVE-01 con prioridad QoS en VLAN 30.",
   specs: [["Modelo","Grandstream GXP1625 (PoE)"],["Nodo / Puerto","N-11 ⇄ P11"],["IP / VLAN","192.168.30.21 (VLAN 30)"]]
-}, new THREE.Vector3(-6.2, 1.55, 3.2));
+}, new THREE.Vector3(-6.2, 1.6, 3.2));
 
 // ================= PLANTA DE PRODUCCIÓN (4 INYECTORAS + 2 PCs + AP + CCTV) =================
 function buildInjector(x, z, num) {
@@ -515,11 +751,14 @@ function buildInjector(x, z, num) {
   barrel.rotation.z = Math.PI / 2; barrel.position.set(0.85, 1.15, 0); g.add(barrel);
   const hopper = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.55, 14), matSteel);
   hopper.rotation.x = Math.PI; hopper.position.set(1.15, 1.65, 0); g.add(hopper);
+  // Torreta de estado verde en inyectora
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  beacon.position.set(-1.2, 1.74, 0.42); g.add(beacon);
   scene.add(g);
   registerInteractive(base, {
-    short: `Inyectora #${num}`, title: `Máquina Inyectora de Plástico #${num}`, cat: "Planta de Producción",
+    short: `Inyectora #${num}`, title: `Máquina Inyectora de Plástico #${num}`, cat: "Planta de Producción", vlan: "20",
     desc: "Equipo de inyección industrial de alto consumo eléctrico. El cableado Cat 6 circula por tubería EMT separada (> 30 cm) para evitar interferencia electromagnética (EMI).",
-    specs: [["Zona","Planta de Producción (120 m²)"],["Aislamiento","Separación > 30 cm de alta tensión"],["Red cercana", num<=2 ? "KAVE-PC-05 (N-12)" : "KAVE-PC-06 (N-13)"]]
+    specs: [["Zona","Planta de Producción (120 m²)"],["Aislamiento","Separación > 30 cm de alta tensión"],["Red cercana", num <= 2 ? "KAVE-PC-05 (N-12)" : "KAVE-PC-06 (N-13)"]]
   });
 }
 
@@ -529,36 +768,84 @@ buildInjector(2.2, -1.8, 3);
 buildInjector(7.0, -1.8, 4);
 
 // PCs de Piso (VLAN 20)
-buildDesk(4.6, -3.7, 0, "KAVE-PC-05", "N-12", "P12", "Piso Inyectora 2 (VLAN 20)");
-buildDesk(4.6, -0.1, Math.PI, "KAVE-PC-06", "N-13", "P13", "Ensamble / Registro Producción");
+buildDesk(4.6, -3.7, 0, "KAVE-PC-05", "N-12", "P12", "Piso Inyectora 2", "20");
+buildDesk(4.6, -0.1, Math.PI, "KAVE-PC-06", "N-13", "P13", "Ensamble / Registro Producción", "20");
 
-// Access Point en el techo (N-14)
+// Access Point en el techo (N-14) + Domo de cobertura Wi-Fi
 const apMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 24), matWall);
 apMesh.position.set(3.5, 3.85, -2.5);
 scene.add(apMesh);
+const apRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.08, 0.11, 20),
+  new THREE.MeshBasicMaterial({ color: 0x3b82f6, side: THREE.DoubleSide })
+);
+apRing.rotation.x = Math.PI / 2;
+apRing.position.set(3.5, 3.81, -2.5);
+scene.add(apRing);
+
+const wifiGroup = new THREE.Group();
+wifiGroup.visible = false;
+const wifiDome = new THREE.Mesh(
+  new THREE.SphereGeometry(9.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
+);
+wifiDome.position.set(3.5, 0.05, -2.5);
+wifiGroup.add(wifiDome);
+const wifiPulseRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.4, 0.55, 40),
+  new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+);
+wifiPulseRing.rotation.x = -Math.PI / 2;
+wifiPulseRing.position.set(3.5, 0.06, -2.5);
+wifiGroup.add(wifiPulseRing);
+scene.add(wifiGroup);
+
 registerInteractive(apMesh, {
-  short: "AP Wi-Fi (N-14)", title: "Access Point KAVE-AP-01 (Omada EAP225 v3)", cat: "Wi-Fi · VLAN 1 Gestión",
-  desc: "Cobertura inalámbrica central para oficinas y planta. Alimentado por PoE+ desde el puerto P14 del Switch.",
+  short: "AP Wi-Fi (N-14)", title: "Access Point KAVE-AP-01 (Omada EAP225 v3)", cat: "Wi-Fi · VLAN 1 Gestión", vlan: "wifi",
+  desc: "Cobertura inalámbrica central para oficinas y planta. Alimentado por PoE+ desde el puerto P14 del Switch. Activa el botón 'Wi-Fi' arriba para ver su radio de cobertura.",
   specs: [["Modelo","TP-Link Omada EAP225 v3"],["Nodo / Puerto","N-14 ⇄ P14 (PoE)"],["IP Gestión","192.168.1.3 (VLAN 1)"],["SSIDs","KAVE-STAFF (V10) / KAVE-GUESTS (V50)"]],
   camPos: new THREE.Vector3(6.8, 4.6, 1.2), camTarget: new THREE.Vector3(3.5, 3.6, -2.5)
-}, new THREE.Vector3(3.5, 4.15, -2.5));
+}, new THREE.Vector3(3.5, 4.2, -2.5));
 
-// 3 Cámaras CCTV PoE (VLAN 40)
-function buildCamera(x, y, z, name, nodeId, portId, ip, area) {
+// 3 Cámaras CCTV PoE (VLAN 40) + Conos de visión
+const cctvGroup = new THREE.Group();
+cctvGroup.visible = false;
+scene.add(cctvGroup);
+
+function buildCamera(x, y, z, lookAtVec, name, nodeId, portId, ip, area) {
+  const camHolder = new THREE.Group();
+  camHolder.position.set(x, y, z);
+  camHolder.lookAt(lookAtVec);
+
   const cam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.28), matWall);
-  cam.position.set(x, y, z); cam.castShadow = true; scene.add(cam);
+  cam.castShadow = true; camHolder.add(cam);
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 12), matDarkMetal);
-  lens.rotation.x = Math.PI/2; lens.position.set(x, y, z + 0.15); scene.add(lens);
+  lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.15); camHolder.add(lens);
+  scene.add(camHolder);
+
+  // Cono de visión CCTV
+  const coneLen = 6.2;
+  const coneGeo = new THREE.ConeGeometry(2.6, coneLen, 20, 1, true);
+  coneGeo.translate(0, -coneLen / 2, 0);
+  coneGeo.rotateX(-Math.PI / 2);
+  const coneMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
+  });
+  const cone = new THREE.Mesh(coneGeo, coneMat);
+  cone.position.set(x, y, z);
+  cone.lookAt(lookAtVec);
+  cctvGroup.add(cone);
+
   registerInteractive(cam, {
-    short: `${name} (${nodeId})`, title: `Cámara IP ${name} (${area})`, cat: "CCTV · VLAN 40 (Sin Internet)",
+    short: `${name} (${nodeId})`, title: `Cámara IP ${name} (${area})`, cat: "CCTV · VLAN 40 (Sin Internet)", vlan: "40",
     desc: "Cámara Hikvision 4 MP PoE en VLAN 40 aislada: graba en KAVE-NAS-01 (14 días) con acceso a Internet bloqueado por Firewall.",
-    specs: [["Nodo / Puerto",`${nodeId} ⇄ ${portId} (PoE)`],["IP Fija",`${ip} (VLAN 40)`],["Destino","KAVE-NAS-01 (192.168.10.3)"]]
-  }, new THREE.Vector3(x, y + 0.35, z));
+    specs: [["Nodo / Puerto", `${nodeId} ⇄ ${portId} (PoE)`],["IP Fija", `${ip} (VLAN 40)`],["Destino","KAVE-NAS-01 (192.168.10.3)"]]
+  }, new THREE.Vector3(x, y + 0.38, z));
 }
 
-buildCamera(-9.8, 3.2, 6.2, "KAVE-CAM-01", "N-10", "P10", "192.168.40.11", "Entrada / Recepción");
-buildCamera(4.6, 3.6, -7.8, "KAVE-CAM-02", "N-15", "P15", "192.168.40.12", "Planta Pared Norte");
-buildCamera(8.8, 3.2, 6.8, "KAVE-CAM-03", "N-18", "P18", "192.168.40.13", "Almacén");
+buildCamera(-9.8, 3.2, 6.2, new THREE.Vector3(-5.5, 0.8, 3.2), "KAVE-CAM-01", "N-10", "P10", "192.168.40.11", "Entrada / Recepción");
+buildCamera(4.6, 3.6, -7.8, new THREE.Vector3(4.6, 0.8, -2.5), "KAVE-CAM-02", "N-15", "P15", "192.168.40.12", "Planta Pared Norte");
+buildCamera(8.8, 3.2, 6.8, new THREE.Vector3(3.2, 0.8, 4.5), "KAVE-CAM-03", "N-18", "P18", "192.168.40.13", "Almacén");
 
 // ================= ALMACÉN Y CALIDAD =================
 function buildStorageRack(x, z) {
@@ -582,38 +869,81 @@ function buildStorageRack(x, z) {
 }
 buildStorageRack(2.5, 5.8);
 buildStorageRack(6.2, 5.8);
-buildDesk(0.2, 4.2, Math.PI/2, "KAVE-PC-07", "N-17", "P17", "Almacén y Control de Calidad");
+buildDesk(0.2, 4.2, Math.PI / 2, "KAVE-PC-07", "N-17", "P17", "Almacén y Control de Calidad", "20");
 
-// ================= CHAROLA AÉREA Y CABLEADO CAT 6 =================
+// Placa de pared nodos de reserva (N-19 y N-20)
+const reservePlate = addBox(0.22, 0.16, 0.06, matSafety, 9.95, 1.2, 3.6);
+registerInteractive(reservePlate, {
+  short: "Reserva N-19/20", title: "Nodos de Reserva (N-19 y N-20)", cat: "Almacén · Crecimiento Futuro", vlan: "20",
+  desc: "Dos salidas Cat 6 terminadas en placa de pared y ponchadas en el Patch Panel (P19–P20), listas para futura expansión sin recablear.",
+  specs: [["Nodos","N-19 y N-20"],["Puertos Patch","P19 y P20 (Reserva)"],["Distancia al MDF","~48 m (límite: 90 m)"]]
+}, new THREE.Vector3(9.8, 1.65, 3.6));
+
+// ================= CHAROLA AÉREA, CABLEADO CAT 6 Y PULSOS DE DATOS =================
 const cableGroup = new THREE.Group();
 scene.add(cableGroup);
+const cableMeshes = [];
+const dataPackets = [];
 
-// Charola metálica troncal desde MDF hacia planta y almacén
-function addTray(x1, y1, z1, x2, y2, z2, color = 0x64748b, radius = 0.045) {
+function addTray(x1, y1, z1, x2, y2, z2, color = 0x64748b, radius = 0.045, vlan = "all", withPackets = false) {
   const p1 = new THREE.Vector3(x1, y1, z1), p2 = new THREE.Vector3(x2, y2, z2);
   const dist = p1.distanceTo(p2);
-  const cyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius, radius, dist, 10),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.3 })
-  );
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.3, transparent: true, opacity: 1 });
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dist, 10), mat);
   cyl.position.copy(p1).lerp(p2, 0.5);
   cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+  cyl.userData.vlan = vlan;
   cableGroup.add(cyl);
+  cableMeshes.push(cyl);
+
+  if (withPackets) {
+    const pkt = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * 2.1, 10, 10),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    pkt.userData.vlan = vlan;
+    cableGroup.add(pkt);
+    dataPackets.push({ mesh: pkt, p1, p2, t: Math.random(), speed: 0.28 + Math.random() * 0.22, vlan });
+  }
 }
 
 // Troncal EMT principal (gris acero)
-addTray(-8.2, 2.75, -7.6, -8.2, 3.65, -7.6, 0x64748b, 0.055);
-addTray(-8.2, 3.65, -7.6, 7.5, 3.65, -7.6, 0x64748b, 0.055);
-addTray(4.6, 3.65, -7.6, 4.6, 3.65, 4.2, 0x64748b, 0.05);
+addTray(-8.2, 2.75, -7.6, -8.2, 3.65, -7.6, 0x64748b, 0.055, "all");
+addTray(-8.2, 3.65, -7.6, 7.5, 3.65, -7.6, 0x64748b, 0.055, "all");
+addTray(4.6, 3.65, -7.6, 4.6, 3.65, 4.2, 0x64748b, 0.05, "all");
 
-// Ramales Cat 6 sobrios por VLAN (azul = Admin, pizarra/teal = Prod, ámbar = CCTV)
-addTray(-8.0, 3.6, -7.6, -8.0, 3.6, -2.5, 0x2563eb, 0.025); // Oficina V10
-addTray(-6.2, 3.6, -7.6, -6.2, 3.6, 3.2, 0x0d9488, 0.025);  // Recepción V30
-addTray(3.5, 3.65, -7.6, 3.5, 3.85, -2.5, 0x475569, 0.025); // AP Wi-Fi
-addTray(4.6, 3.65, -3.7, 4.6, 0.9, -3.7, 0x0f766e, 0.022);  // Bajada PC-05
-addTray(4.6, 3.65, -0.1, 4.6, 0.9, -0.1, 0x0f766e, 0.022);  // Bajada PC-06
-addTray(4.6, 3.65, 4.2, 0.2, 3.65, 4.2, 0x0f766e, 0.022);   // Almacén PC-07
-addTray(4.6, 3.65, 4.2, 8.8, 3.2, 6.8, 0xd97706, 0.022);    // CCTV Almacén
+// Ramales Cat 6 por VLAN + pulsos animados
+addTray(-8.0, 3.6, -7.6, -8.0, 3.6, -2.5, 0x2563eb, 0.026, "10", true);   // Oficina V10
+addTray(-5.2, 3.6, -7.6, -5.2, 3.6, -2.5, 0x2563eb, 0.024, "10", true);   // Oficina V10 (PC-02/04)
+addTray(-6.2, 3.6, -7.6, -6.2, 3.6, 3.2, 0x10b981, 0.026, "30", true);    // Recepción V30 Voz
+addTray(3.5, 3.65, -7.6, 3.5, 3.85, -2.5, 0x6366f1, 0.026, "wifi", true); // AP Wi-Fi
+addTray(4.6, 3.65, -3.7, 4.6, 0.9, -3.7, 0x0f766e, 0.024, "20", true);    // Bajada PC-05
+addTray(4.6, 3.65, -0.1, 4.6, 0.9, -0.1, 0x0f766e, 0.024, "20", true);    // Bajada PC-06
+addTray(4.6, 3.65, 4.2, 0.2, 3.65, 4.2, 0x0f766e, 0.024, "20", true);     // Almacén PC-07
+addTray(-8.2, 3.6, -7.6, -9.8, 3.2, 6.2, 0xd97706, 0.022, "40", true);    // CCTV Recepción
+addTray(4.6, 3.65, 4.2, 8.8, 3.2, 6.8, 0xd97706, 0.024, "40", true);      // CCTV Almacén
+
+// ================= FILTRO INTERACTIVO POR VLAN =================
+let activeVlan = 'all';
+function filterVlan(vlan) {
+  activeVlan = vlan;
+  document.querySelectorAll('.vlan-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.vlan === vlan);
+  });
+  cableMeshes.forEach(c => {
+    const match = vlan === 'all' || c.userData.vlan === 'all' || c.userData.vlan === vlan;
+    c.material.opacity = match ? 1.0 : 0.12;
+  });
+  dataPackets.forEach(p => {
+    p.mesh.visible = (vlan === 'all' || p.vlan === vlan);
+  });
+  labelsData.forEach(item => {
+    const match = vlan === 'all' || item.vlan === 'all' || item.vlan === vlan;
+    item.el.classList.toggle('dimmed', !match);
+  });
+  if (vlan === 'wifi' && !wifiGroup.visible) toggleWifi();
+  if (vlan === '40' && !cctvGroup.visible) toggleCctv();
+}
 
 // ================= RECORRIDO GUIADO (8 PARADAS) =================
 const tourStops = [
@@ -645,7 +975,7 @@ const tourStops = [
     name: "4. Oficina Administrativa (VLAN 10)",
     cat: "Parada 4 de 8 · Zona Administrativa",
     title: "Oficina Administrativa y Dirección",
-    desc: "Alberga 4 estaciones de trabajo (KAVE-PC-01 a 04), impresora multifuncional (N-08) y teléfono IP (N-09). Separada visualmente de la planta por cancelería de vidrio.",
+    desc: "Alberga 4 estaciones de trabajo (KAVE-PC-01 a 04), impresora multifuncional (N-08) y teléfono IP (KAVE-TEL-01, N-09). Separada visualmente de la planta por cancelería de vidrio.",
     specs: [["VLAN Datos","VLAN 10 (192.168.10.0/24)"],["VLAN Voz","VLAN 30 (QoS prioritario)"],["Autenticación","Active Directory (kave.local)"]],
     pos: new THREE.Vector3(-3.2, 4.8, 1.2), target: new THREE.Vector3(-6.8, 0.8, -4.2), openDoor: false
   },
@@ -683,7 +1013,6 @@ const tourStops = [
   }
 ];
 
-// Poblar selector de paradas
 const tourSelect = document.getElementById('tourSelect');
 tourStops.forEach((s, idx) => {
   const opt = document.createElement('option');
@@ -692,8 +1021,8 @@ tourStops.forEach((s, idx) => {
 });
 
 let currentStop = 0;
-let camAnim = null;
 let doorOpen = false;
+let autoTourTimer = null;
 
 function moveCamera(targetPos, targetLook) {
   camAnim = {
@@ -711,6 +1040,11 @@ function showInspector(info) {
   document.getElementById('insDesc').textContent = info.desc;
   document.getElementById('insSpecs').innerHTML = (info.specs || [])
     .map(r => `<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('');
+  const ins = document.getElementById('inspector');
+  if (ins.classList.contains('collapsed')) {
+    ins.classList.remove('collapsed');
+    document.getElementById('btnInspector').classList.add('active');
+  }
 }
 
 function goToStop(idx) {
@@ -725,19 +1059,45 @@ function goToStop(idx) {
 
 function stepTour(dir) { goToStop(currentStop + dir); }
 
+function toggleAutoTour() {
+  if (autoTourTimer) { stopAutoTour(); return; }
+  const btn = document.getElementById('btnAutoTour');
+  btn.textContent = "⏸ Pausar";
+  btn.classList.add('primary');
+  stepTour(1);
+  autoTourTimer = setInterval(() => stepTour(1), 6500);
+}
+function stopAutoTour() {
+  clearInterval(autoTourTimer);
+  autoTourTimer = null;
+  const btn = document.getElementById('btnAutoTour');
+  btn.textContent = "▶ Auto";
+  btn.classList.remove('primary');
+}
+
 function toggleRackDoor() {
   doorOpen = !doorOpen;
   updateDoorButton();
 }
 function updateDoorButton() {
   const b = document.getElementById('btnDoor');
-  b.textContent = doorOpen ? "Cerrar Puerta Rack" : "Abrir Puerta Rack";
+  b.textContent = doorOpen ? "🚪 Cerrar Rack" : "🚪 Puerta Rack";
   b.classList.toggle('active', doorOpen);
 }
 
 function toggleCables() {
   cableGroup.visible = !cableGroup.visible;
   document.getElementById('btnCables').classList.toggle('active', cableGroup.visible);
+}
+
+function toggleWifi() {
+  wifiGroup.visible = !wifiGroup.visible;
+  document.getElementById('btnWifi').classList.toggle('active', wifiGroup.visible);
+}
+
+function toggleCctv() {
+  cctvGroup.visible = !cctvGroup.visible;
+  document.getElementById('btnCctv').classList.toggle('active', cctvGroup.visible);
 }
 
 let showLabels = true;
@@ -747,21 +1107,101 @@ function toggleLabels() {
   document.getElementById('btnLabels').classList.toggle('active', showLabels);
 }
 
-// ================= RAYCASTING (CLIC DIRECTO EN EQUIPOS 3D) =================
+function goTopView() {
+  stopAutoTour();
+  moveCamera(new THREE.Vector3(0, 27, 0.01), new THREE.Vector3(0, 0, 0));
+  showInspector({
+    cat: "Vista Cenital · Plano 2D",
+    title: "Distribución Arquitectónica (20 × 16 m)",
+    desc: "Vista superior en planta de las 4 zonas operativas, rutas de charola EMT y ubicación estratégica del MDF 9U.",
+    specs: [["Dimensiones","20.0 m × 16.0 m (320 m²)"],["Distancia máx. Cat 6","48 m (< 90 m TIA-568)"],["Zonas","Oficina · Recepción · Planta · Almacén"]]
+  });
+}
+
+let darkMode = false;
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.body.classList.toggle('dark-mode', darkMode);
+  const bg = darkMode ? DARK_BG : LIGHT_BG;
+  scene.background.setHex(bg);
+  scene.fog.color.setHex(bg);
+  hemiLight.intensity = darkMode ? 0.45 : 0.88;
+  dirLight.intensity = darkMode ? 0.65 : 0.95;
+  rackLight.intensity = darkMode ? 1.35 : 0.75;
+  const btn = document.getElementById('btnTheme');
+  btn.textContent = darkMode ? "☀️ Claro" : "🌙 Oscuro";
+  btn.classList.toggle('active', darkMode);
+}
+
+function toggleInspector() {
+  const ins = document.getElementById('inspector');
+  ins.classList.toggle('collapsed');
+  document.getElementById('btnInspector').classList.toggle('active', !ins.classList.contains('collapsed'));
+}
+
+// Atajos de teclado
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') stepTour(1);
+  else if (e.key === 'ArrowLeft') stepTour(-1);
+  else if (e.code === 'Space') { e.preventDefault(); toggleAutoTour(); }
+  else if (e.key.toLowerCase() === 'd') toggleRackDoor();
+  else if (e.key.toLowerCase() === 'c') toggleCables();
+  else if (e.key.toLowerCase() === 'l') toggleLabels();
+  else if (e.key.toLowerCase() === 'r') goToStop(0);
+});
+
+// ================= RAYCASTING (HOVER + CLIC DIRECTO) =================
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 let downPos = { x: 0, y: 0 };
+let hoveredMesh = null;
+let selectedMesh = null;
+
+function setMeshHighlight(mesh, hex, intensity) {
+  if (!mesh) return;
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  mats.forEach(m => {
+    if (m && m.emissive) {
+      m.emissive.setHex(hex);
+      m.emissiveIntensity = intensity;
+    }
+  });
+}
+
+function selectMesh(mesh) {
+  if (selectedMesh && selectedMesh !== mesh) setMeshHighlight(selectedMesh, 0x000000, 0);
+  selectedMesh = mesh;
+  setMeshHighlight(selectedMesh, 0x3b82f6, 0.28);
+}
+
+renderer.domElement.addEventListener('pointermove', e => {
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(interactables, false);
+  const hitMesh = hits.length > 0 ? hits[0].object : null;
+
+  if (hoveredMesh !== hitMesh) {
+    if (hoveredMesh && hoveredMesh !== selectedMesh) setMeshHighlight(hoveredMesh, 0x000000, 0);
+    hoveredMesh = hitMesh;
+    if (hoveredMesh && hoveredMesh !== selectedMesh) setMeshHighlight(hoveredMesh, 0x60a5fa, 0.22);
+    renderer.domElement.style.cursor = hoveredMesh ? 'pointer' : 'grab';
+  }
+});
 
 renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return; // Fue arrastre, no clic
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
   mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
   const hits = raycaster.intersectObjects(interactables, false);
   if (hits.length > 0) {
-    const info = hits[0].object.userData.info;
+    const obj = hits[0].object;
+    const info = obj.userData.info;
     if (info) {
+      selectMesh(obj);
       showInspector(info);
       if (info.camPos && info.camTarget) moveCamera(info.camPos, info.camTarget);
     }
@@ -770,8 +1210,12 @@ renderer.domElement.addEventListener('pointerup', e => {
 
 // ================= LOOP DE ANIMACIÓN =================
 const tempV = new THREE.Vector3();
+const clock = new THREE.Clock();
+
 function animate() {
   requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
 
   // Transición suave de cámara
   if (camAnim) {
@@ -782,9 +1226,32 @@ function animate() {
     if (camAnim.t >= 1) camAnim = null;
   }
 
-  // Animación suave de la puerta del Rack 9U
+  // Animación suave de la puerta del Rack 9U y ventilador superior
   const targetAngle = doorOpen ? -Math.PI * 0.62 : 0;
   doorPivot.rotation.y += (targetAngle - doorPivot.rotation.y) * 0.1;
+  fanBlades.rotation.y += dt * 7.5;
+
+  // Parpadeo sutil de LEDs en el Rack
+  blinkLeds.forEach(l => {
+    const on = Math.sin(elapsed * l.speed + l.phase) > -0.25;
+    l.mesh.visible = on;
+  });
+
+  // Pulsos de tráfico en cables Cat 6
+  if (cableGroup.visible) {
+    dataPackets.forEach(p => {
+      p.t = (p.t + dt * p.speed) % 1;
+      p.mesh.position.lerpVectors(p.p1, p.p2, p.t);
+    });
+  }
+
+  // Onda de cobertura Wi-Fi
+  if (wifiGroup.visible) {
+    const wave = (elapsed * 0.45) % 1;
+    const s = 1 + wave * 16;
+    wifiPulseRing.scale.set(s, s, 1);
+    wifiPulseRing.material.opacity = (1 - wave) * 0.5;
+  }
 
   controls.update();
   renderer.render(scene, camera);
